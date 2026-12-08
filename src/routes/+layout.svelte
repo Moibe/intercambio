@@ -11,6 +11,7 @@
   import type { Snippet } from 'svelte';
   import favicon from '$lib/assets/favicon.svg';
   import TopNav from '$lib/TopNav.svelte';
+  import Nieve from '$lib/Nieve.svelte';
 
   let { children }: { children: Snippet } = $props();
 </script>
@@ -19,6 +20,8 @@
   <link rel="icon" href={favicon} />
   <meta name="theme-color" content="#ffffff" />
 </svelte:head>
+
+<Nieve />
 
 <div class="marco">
   <TopNav />
@@ -46,28 +49,26 @@
   }
 
   .marco {
+    position: relative;
+    z-index: 1;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
   }
 
-  /* Contenido sobre fondo lavanda con patrón. Sube 16px para pasar por debajo de las
-     esquinas redondeadas del encabezado, igual que en Drawnames. */
+  /* Contenido sobre fondo blanco; transparente para que se vean los copos de <Nieve />
+     que caen detrás. Sube 16px para pasar por debajo de las esquinas del encabezado. */
   main {
     flex: 1;
     margin-top: -16px;
     padding: 52px 20px 64px;
-    background-color: var(--dn-fondo);
-    background-image: var(--patron);
-    background-repeat: repeat;
   }
 
   footer {
     position: relative;
     margin-top: -16px;
     background: #fff;
-    border-top-left-radius: 16px;
-    border-top-right-radius: 16px;
+    border-top: 1px solid #ececf3;
     text-align: center;
     padding: 22px 16px 26px;
   }

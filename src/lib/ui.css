@@ -6,7 +6,6 @@
   --dn-azul: #287cfb; /* botones normales */
   --dn-azul-link: #0565f5; /* links */
   --dn-tema: 75, 146, 251; /* rgb del tema: sombras y bordes degradados */
-  --dn-fondo: #dce4ff; /* fondo lavanda del contenido */
   --dn-rojo: #e7131a; /* botón principal ("CTA") y acciones de quitar */
   --dn-amarillo: #fac93d; /* franja de modales y acentos */
   --dn-texto: #414141;
@@ -18,7 +17,6 @@
   --font-headings: 'Poppins', 'Trebuchet MS', sans-serif;
   --font-body: 'Noto Sans', Arial, sans-serif;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --patron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%234b92fb' fill-opacity='.16'%3E%3Ccircle cx='14' cy='18' r='3'/%3E%3Ccircle cx='74' cy='66' r='2.5'/%3E%3Ccircle cx='104' cy='106' r='2'/%3E%3Cpath d='M92 12h5v5h5v5h-5v5h-5v-5h-5v-5h5z'/%3E%3Cpath d='M30 74l3.5 7 7 3.5-7 3.5-3.5 7-3.5-7-7-3.5 7-3.5z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* ---------- Estructura de página ---------- */
