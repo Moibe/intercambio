@@ -11,7 +11,7 @@
   import type { Snippet } from 'svelte';
   import favicon from '$lib/assets/favicon.svg';
   import TopNav from '$lib/TopNav.svelte';
-  import Nieve from '$lib/Nieve.svelte';
+  import Temporada from '$lib/Temporada.svelte';
 
   let { children }: { children: Snippet } = $props();
 </script>
@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#ffffff" />
 </svelte:head>
 
-<Nieve />
+<Temporada />
 
 <div class="marco">
   <TopNav />
@@ -56,8 +56,8 @@
     flex-direction: column;
   }
 
-  /* Contenido sobre fondo blanco; transparente para que se vean los copos de <Nieve />
-     que caen detrás. Sube 16px para pasar por debajo de las esquinas del encabezado. */
+  /* Contenido sobre fondo blanco; transparente para que se vean las figuritas de <Temporada />
+     (nieve, corazones, flores...) que caen detrás. Sube 16px para pasar por debajo de las esquinas del encabezado. */
   main {
     flex: 1;
     margin-top: -16px;
