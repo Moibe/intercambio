@@ -6,7 +6,8 @@ import { normalizarToken, nuevoToken } from '$lib/server/tokens';
 import { sortear } from '$lib/server/sorteo';
 import type { Actions, PageServerLoad } from './$types';
 
-function cargarGrupo(adminToken: string) {
+function cargarGrupo(adminToken: string, bloqueado: boolean) {
+	if (bloqueado) error(429, 'Hubo demasiados intentos con links que no existen desde tu conexión. Espera una hora y vuelve a abrir tu link.');
 	const g = db
 		.select()
 		.from(grupos)
@@ -16,8 +17,8 @@ function cargarGrupo(adminToken: string) {
 	return g;
 }
 
-export const load: PageServerLoad = ({ params, url }) => {
-	const grupo = cargarGrupo(params.admin);
+export const load: PageServerLoad = ({ params, url, locals }) => {
+	const grupo = cargarGrupo(params.admin, locals.bloqueado);
 	// Si lo escribieron a mano ("Sol Abrazo Canela"), deja la dirección limpia.
 	if (params.admin !== grupo.adminToken) redirect(308, `/g/${grupo.adminToken}`);
 	const lista = db.select().from(miembros).where(eq(miembros.grupoId, grupo.id)).all();
@@ -49,24 +50,24 @@ export const load: PageServerLoad = ({ params, url }) => {
 };
 
 export const actions: Actions = {
-	agregar: async ({ params, request }) => {
-		const grupo = cargarGrupo(params.admin);
+	agregar: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
 		if (!nombre) return fail(400, { error: 'Escribe un nombre.' });
 		db.insert(miembros).values({ grupoId: grupo.id, nombre, token: nuevoToken() }).run();
 		return { ok: true };
 	},
 
-	quitar: async ({ params, request }) => {
-		const grupo = cargarGrupo(params.admin);
+	quitar: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const id = Number((await request.formData()).get('id'));
 		db.delete(miembros).where(and(eq(miembros.id, id), eq(miembros.grupoId, grupo.id))).run();
 		return { ok: true };
 	},
 
-	regenerar: async ({ params, request }) => {
+	regenerar: async ({ params, request, locals }) => {
 		// Nuevo link personal (si alguien lo compartió por error).
-		const grupo = cargarGrupo(params.admin);
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const id = Number((await request.formData()).get('id'));
 		db.update(miembros)
 			.set({ token: nuevoToken() })
@@ -75,8 +76,8 @@ export const actions: Actions = {
 		return { ok: true };
 	},
 
-	excluir: async ({ params, request }) => {
-		const grupo = cargarGrupo(params.admin);
+	excluir: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const form = await request.formData();
 		const a = Number(form.get('a'));
 		const b = Number(form.get('b'));
@@ -96,8 +97,8 @@ export const actions: Actions = {
 		return { ok: true };
 	},
 
-	quitarExclusion: async ({ params, request }) => {
-		const grupo = cargarGrupo(params.admin);
+	quitarExclusion: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const id = Number((await request.formData()).get('id'));
 		db.delete(exclusiones)
 			.where(and(eq(exclusiones.id, id), eq(exclusiones.grupoId, grupo.id)))
@@ -105,8 +106,8 @@ export const actions: Actions = {
 		return { ok: true };
 	},
 
-	sortear: async ({ params, request }) => {
-		const grupo = cargarGrupo(params.admin);
+	sortear: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
 		if (!nombre) return fail(400, { error: 'Ponle nombre al sorteo (ej. Navidad 2026).' });
 
@@ -152,17 +153,17 @@ export const actions: Actions = {
 		return { ok: true, sorteado: true, sinRepetir: r.sinRepetir };
 	},
 
-	guardarNombre: async ({ params, request }) => {
+	guardarNombre: async ({ params, request, locals }) => {
 		// Guarda el nombre del siguiente sorteo sin sortear todavía.
-		const grupo = cargarGrupo(params.admin);
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
 		if (!nombre) return fail(400, { error: 'Escribe el nombre del sorteo.' });
 		db.update(grupos).set({ proximoSorteo: nombre }).where(eq(grupos.id, grupo.id)).run();
 		return { ok: true, nombreGuardado: true };
 	},
 
-	borrarSorteo: async ({ params, request }) => {
-		const grupo = cargarGrupo(params.admin);
+	borrarSorteo: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals.bloqueado);
 		const id = Number((await request.formData()).get('id'));
 		db.delete(sorteos).where(and(eq(sorteos.id, id), eq(sorteos.grupoId, grupo.id))).run();
 		return { ok: true };

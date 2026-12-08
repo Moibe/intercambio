@@ -3,7 +3,10 @@
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			// true si esta IP probó demasiados links que no existen (hooks.server.ts)
+			bloqueado: boolean;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

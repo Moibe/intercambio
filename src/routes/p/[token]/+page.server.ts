@@ -5,7 +5,8 @@ import { asignaciones, grupos, miembros, sorteos } from '$lib/server/db/schema';
 import { normalizarToken } from '$lib/server/tokens';
 import type { Actions, PageServerLoad } from './$types';
 
-function cargar(token: string) {
+function cargar(token: string, bloqueado: boolean) {
+	if (bloqueado) error(429, 'Hubo demasiados intentos con links que no existen desde tu conexión. Espera una hora y vuelve a abrir tu link.');
 	const yo = db.select().from(miembros).where(eq(miembros.token, normalizarToken(token))).get();
 	if (!yo) error(404, 'Ese link no existe o ya fue reemplazado. Pídele uno nuevo al organizador.');
 	const grupo = db.select().from(grupos).where(eq(grupos.id, yo.grupoId)).get()!;
@@ -18,8 +19,8 @@ function cargar(token: string) {
 	return { yo, grupo, sorteo };
 }
 
-export const load: PageServerLoad = ({ params }) => {
-	const { yo, grupo, sorteo } = cargar(params.token);
+export const load: PageServerLoad = ({ params, locals }) => {
+	const { yo, grupo, sorteo } = cargar(params.token, locals.bloqueado);
 	// Si lo escribieron a mano ("Sol Abrazo Canela"), deja la dirección limpia.
 	if (params.token !== yo.token) redirect(308, `/p/${yo.token}`);
 	const companeros = db
@@ -53,8 +54,8 @@ export const load: PageServerLoad = ({ params }) => {
 
 export const actions: Actions = {
 	// Marca que ya abrió su resultado (para que el organizador sepa quién falta).
-	ver: async ({ params }) => {
-		const { yo, sorteo } = cargar(params.token);
+	ver: async ({ params, locals }) => {
+		const { yo, sorteo } = cargar(params.token, locals.bloqueado);
 		if (!sorteo) return { ok: false };
 		db.update(asignaciones)
 			.set({ visto: new Date() })
