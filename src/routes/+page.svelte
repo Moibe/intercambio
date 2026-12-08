@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import Regalo from '$lib/Regalo.svelte';
-  import type { ActionData } from './$types';
+  import type { ActionData, PageData } from './$types';
 
-  let { form }: { form: ActionData } = $props();
+  let { data, form }: { data: PageData; form: ActionData } = $props();
 
   const beneficios = [
     'Cada quien recibe su propio link: sin cuentas ni contraseñas.',
@@ -46,7 +46,7 @@
             id="nombre"
             name="nombre"
             class="input"
-            placeholder="Intercambio de la Familia Briseño"
+            placeholder={data.ejemplo.grupo}
             value={form?.nombre ?? ''}
             required
           />
@@ -57,7 +57,7 @@
             id="organizador"
             name="organizador"
             class="input"
-            placeholder="Moi"
+            placeholder={data.ejemplo.nombre}
             value={form?.organizador ?? ''}
             required
           />

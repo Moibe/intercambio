@@ -2,7 +2,11 @@ import { fail, redirect } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { grupos, miembros } from '$lib/server/db/schema';
 import { nuevoToken } from '$lib/server/tokens';
-import type { Actions } from './$types';
+import { ejemploAlAzar } from '$lib/server/ejemplos';
+import type { Actions, PageServerLoad } from './$types';
+
+// Una combinación distinta de placeholders en cada visita.
+export const load: PageServerLoad = () => ({ ejemplo: ejemploAlAzar() });
 
 export const actions: Actions = {
 	crear: async ({ request }) => {
