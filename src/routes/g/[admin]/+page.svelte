@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import Confirmar from '$lib/Confirmar.svelte';
+  import Regalo from '$lib/Regalo.svelte';
+  import { colorAvatar, iniciales } from '$lib/avatar';
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -26,10 +28,12 @@
   let modalAbierto = $state(false);
   let modalTitulo = $state('');
   let modalTexto = $state('');
+  let modalConfirmar = $state('Sí, continuar');
   let modalAccion = $state<() => void>(() => {});
-  function pedirConfirmacion(titulo: string, texto: string, accion: () => void) {
+  function pedirConfirmacion(titulo: string, texto: string, confirmar: string, accion: () => void) {
     modalTitulo = titulo;
     modalTexto = texto;
+    modalConfirmar = confirmar;
     modalAccion = accion;
     modalAbierto = true;
   }
@@ -44,6 +48,7 @@
       ultimo
         ? 'Su link dejará de funcionar y el sorteo actual quedará incompleto: tendrás que volver a sortear.'
         : 'Su link dejará de funcionar.',
+      'Sí, quitar',
       () => {
         idPendiente = id;
         queueMicrotask(() => formQuitar.requestSubmit());
@@ -54,6 +59,7 @@
     pedirConfirmacion(
       `¿Nuevo link para ${nombre}?`,
       'El link anterior dejará de funcionar. Tendrás que mandarle el nuevo.',
+      'Sí, generar otro',
       () => {
         idPendiente = id;
         queueMicrotask(() => formRegenerar.requestSubmit());
@@ -64,6 +70,7 @@
     pedirConfirmacion(
       `¿Borrar "${nombre}"?`,
       'Se pierden las asignaciones. Si era el más reciente, el siguiente sorteo evitará repetir contra el anterior a este.',
+      'Sí, borrar',
       () => {
         idPendiente = id;
         queueMicrotask(() => formBorrarSorteo.requestSubmit());
@@ -80,16 +87,21 @@
 </svelte:head>
 
 <div class="pagina">
-  <h1>{data.grupo.nombre}</h1>
-  <p class="sub">Panel del organizador. Guarda este link: es tu única forma de volver aquí.</p>
-
-  <div class="card">
-    <div class="fila">
-      <span class="mono" style="flex:1">{linkAdmin}</span>
-      <button class="btn btn-chico" type="button" onclick={() => copiar(linkAdmin, 'admin')}>
-        {copiado === 'admin' ? '¡Copiado!' : 'Copiar link de organizador'}
-      </button>
+  <div class="encabezado">
+    <Regalo size={64} />
+    <div>
+      <span class="etiqueta">Panel del organizador</span>
+      <h1>{data.grupo.nombre}</h1>
     </div>
+  </div>
+
+  <div class="card link-admin">
+    <h2>Tu link de organizador</h2>
+    <p class="tenue">Guárdalo bien: es tu única forma de volver a este panel.</p>
+    <span class="link-caja">{linkAdmin}</span>
+    <button class="btn btn-contorno btn-bloque copiar-admin" type="button" onclick={() => copiar(linkAdmin, 'admin')}>
+      {copiado === 'admin' ? '¡Copiado!' : 'Copiar link de organizador'}
+    </button>
   </div>
 
   {#if form?.error}
@@ -98,16 +110,16 @@
   {#if form?.sorteado}
     <div class="aviso {form.sinRepetir ? 'aviso-ok' : 'aviso-info'}">
       {form.sinRepetir
-        ? '¡Sorteo hecho! Nadie repite a quien le tocó la vez pasada.'
+        ? '¡Sorteo hecho! Nadie repite a quien le tocó la vez pasada. Ahora manda a cada quien su link.'
         : 'Sorteo hecho, pero con estas exclusiones no fue posible evitar que alguien repita a quien le tocó la vez pasada.'}
     </div>
   {/if}
 
   <!-- Participantes -->
   <div class="card">
-    <h2>Participantes ({data.miembros.length})</h2>
-    <form method="POST" action="?/agregar" use:enhance class="fila fila-inline" style="margin-bottom:1rem">
-      <input name="nombre" class="input" placeholder="Nombre" required autocomplete="off" />
+    <h2>Participantes <span class="chip chip-azul">{data.miembros.length}</span></h2>
+    <form method="POST" action="?/agregar" use:enhance class="fila fila-inline agregar">
+      <input name="nombre" class="input" placeholder="Nombre de quien participa" required autocomplete="off" aria-label="Nombre" />
       <button class="btn" type="submit">Agregar</button>
     </form>
 
@@ -117,25 +129,30 @@
       <ul class="lista">
         {#each data.miembros as m (m.id)}
           <li>
-            <div>
-              <strong>{m.nombre}</strong>
-              {#if ultimo}
-                {#if vistoDe(m.id)}
-                  <span class="chip chip-ok">ya vio su resultado</span>
-                {:else}
-                  <span class="chip">aún no lo abre</span>
-                {/if}
-              {/if}
-              <div class="mono tenue">{linkDe(m.token)}</div>
+            <div class="persona">
+              <span class="avatar" style="background:{colorAvatar(m.nombre)}">{iniciales(m.nombre)}</span>
+              <div class="persona-datos">
+                <div class="fila nombre-fila">
+                  <strong>{m.nombre}</strong>
+                  {#if ultimo}
+                    {#if vistoDe(m.id)}
+                      <span class="chip chip-ok">ya vio su resultado</span>
+                    {:else}
+                      <span class="chip">aún no lo abre</span>
+                    {/if}
+                  {/if}
+                </div>
+                <span class="link-caja">{linkDe(m.token)}</span>
+              </div>
             </div>
-            <div class="fila">
-              <button class="btn btn-chico" type="button" onclick={() => copiar(linkDe(m.token), m.token)}>
+            <div class="fila acciones">
+              <button class="btn btn-chico btn-contorno" type="button" onclick={() => copiar(linkDe(m.token), m.token)}>
                 {copiado === m.token ? '¡Copiado!' : 'Copiar link'}
               </button>
-              <button class="btn btn-chico" type="button" onclick={() => regenerarLink(m.id, m.nombre)}>
+              <button class="btn btn-chico btn-contorno" type="button" onclick={() => regenerarLink(m.id, m.nombre)}>
                 Nuevo link
               </button>
-              <button class="btn btn-chico btn-peligro" type="button" onclick={() => quitarMiembro(m.id, m.nombre)}>
+              <button class="btn-quitar" type="button" onclick={() => quitarMiembro(m.id, m.nombre)}>
                 Quitar
               </button>
             </div>
@@ -148,35 +165,42 @@
   <!-- Exclusiones -->
   <div class="card">
     <h2>Exclusiones</h2>
-    <p class="tenue" style="margin-top:0">
-      Quién NO puede regalarle a quién (parejas, papás e hijos, etc.).
-    </p>
+    <p class="tenue">Quién NO puede regalarle a quién: parejas, papás e hijos, etc.</p>
     {#if data.miembros.length >= 2}
-      <form method="POST" action="?/excluir" use:enhance class="fila" style="margin-bottom:1rem">
-        <select name="a" class="select" style="width:auto;flex:1" required>
+      <form method="POST" action="?/excluir" use:enhance class="excl-form">
+        <select name="a" class="select" required aria-label="Quién">
           <option value="">Quién…</option>
           {#each data.miembros as m (m.id)}<option value={m.id}>{m.nombre}</option>{/each}
         </select>
-        <span>no le regala a</span>
-        <select name="b" class="select" style="width:auto;flex:1" required>
-          <option value="">…quién</option>
+        <span class="excl-texto">no le regala a</span>
+        <select name="b" class="select" required aria-label="A quién">
+          <option value="">…a quién</option>
           {#each data.miembros as m (m.id)}<option value={m.id}>{m.nombre}</option>{/each}
         </select>
-        <label class="fila" style="gap:0.3rem"><input type="checkbox" name="mutua" checked /> en ambos sentidos</label>
-        <button class="btn" type="submit">Agregar</button>
+        <label class="casilla"><input type="checkbox" name="mutua" checked /> En ambos sentidos</label>
+        <button class="btn" type="submit">Agregar exclusión</button>
       </form>
     {/if}
 
     {#if data.exclusiones.length === 0}
-      <p class="tenue">Sin exclusiones: cualquiera le puede tocar a cualquiera.</p>
+      <p class="tenue vacio">Sin exclusiones: cualquiera le puede tocar a cualquiera.</p>
     {:else}
       <ul class="lista">
         {#each data.exclusiones as e (e.id)}
           <li>
-            <span>{nombreDe(e.miembroId)} <span class="tenue">no le regala a</span> {nombreDe(e.excluidoId)}</span>
+            <div class="excl-par">
+              <span class="avatar avatar-chico" style="background:{colorAvatar(nombreDe(e.miembroId))}">{iniciales(nombreDe(e.miembroId))}</span>
+              <strong>{nombreDe(e.miembroId)}</strong>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-label="no le regala a">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="#e7131a" stroke-width="2.4" />
+                <path d="M6 18L18 6" stroke="#e7131a" stroke-width="2.4" stroke-linecap="round" />
+              </svg>
+              <span class="avatar avatar-chico" style="background:{colorAvatar(nombreDe(e.excluidoId))}">{iniciales(nombreDe(e.excluidoId))}</span>
+              <strong>{nombreDe(e.excluidoId)}</strong>
+            </div>
             <form method="POST" action="?/quitarExclusion" use:enhance>
               <input type="hidden" name="id" value={e.id} />
-              <button class="btn btn-chico btn-peligro" type="submit">Quitar</button>
+              <button class="btn-quitar" type="submit">Quitar</button>
             </form>
           </li>
         {/each}
@@ -188,29 +212,31 @@
   <div class="card">
     <h2>Sorteo</h2>
     {#if ultimo}
-      <p class="tenue" style="margin-top:0">
-        Vigente: <strong>{ultimo.nombre}</strong> ({fecha(ultimo.creado)}).
-        Un sorteo nuevo lo reemplaza y evita que alguien repita a quien le tocó en este.
+      <p class="tenue">
+        Vigente: <strong>{ultimo.nombre}</strong>, del {fecha(ultimo.creado)}. Un sorteo nuevo lo
+        reemplaza y evita que alguien repita a quien le tocó en este.
       </p>
     {:else}
-      <p class="tenue" style="margin-top:0">
-        Cuando estén todos y las exclusiones, sortea. Después manda a cada quien su link.
-      </p>
+      <p class="tenue">Cuando estén todos y las exclusiones, sortea. Después manda a cada quien su link.</p>
     {/if}
-    <form method="POST" action="?/sortear" use:enhance class="fila fila-inline">
-      <input
-        name="nombre"
-        class="input"
-        placeholder="Nombre del sorteo, ej. Navidad {new Date().getFullYear()}"
-        required
-        autocomplete="off"
-      />
-      <button class="btn btn-primario" type="submit" disabled={data.miembros.length < 2}>
+    <form method="POST" action="?/sortear" use:enhance>
+      <div class="campo">
+        <label for="nombre-sorteo">Nombre del sorteo</label>
+        <input
+          id="nombre-sorteo"
+          name="nombre"
+          class="input"
+          placeholder="Navidad {new Date().getFullYear()}"
+          required
+          autocomplete="off"
+        />
+      </div>
+      <button class="btn btn-primario btn-bloque btn-seguir" type="submit" disabled={data.miembros.length < 2}>
         {ultimo ? 'Sortear de nuevo' : 'Sortear'}
       </button>
     </form>
-    <p class="tenue">
-      Tú también participas, así que aquí no se muestra a quién le toca a cada quien: ábrelo desde tu
+    <p class="tenue nota">
+      Tú también participas, así que aquí no se muestra a quién le toca a cada quien. Ábrelo desde tu
       propio link personal, como todos.
     </p>
   </div>
@@ -222,13 +248,13 @@
       <ul class="lista">
         {#each data.sorteos as s, i (s.id)}
           <li>
-            <span>
+            <div class="fila">
               <strong>{s.nombre}</strong>
-              <span class="tenue">· {fecha(s.creado)}</span>
-              {#if i === 0}<span class="chip chip-ok">vigente</span>{/if}
+              <span class="tenue">{fecha(s.creado)}</span>
+              {#if i === 0}<span class="chip chip-azul">vigente</span>{/if}
               {#if !s.sinRepetir}<span class="chip chip-aviso">con repeticiones</span>{/if}
-            </span>
-            <button class="btn btn-chico btn-peligro" type="button" onclick={() => borrarSorteo(s.id, s.nombre)}>
+            </div>
+            <button class="btn-quitar" type="button" onclick={() => borrarSorteo(s.id, s.nombre)}>
               Borrar
             </button>
           </li>
@@ -249,4 +275,89 @@
   <input type="hidden" name="id" value={idPendiente} />
 </form>
 
-<Confirmar bind:abierto={modalAbierto} titulo={modalTitulo} texto={modalTexto} onconfirmar={modalAccion} />
+<Confirmar
+  bind:abierto={modalAbierto}
+  titulo={modalTitulo}
+  texto={modalTexto}
+  confirmar={modalConfirmar}
+  onconfirmar={modalAccion}
+/>
+
+<style>
+  .encabezado {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .encabezado h1 {
+    margin: 0;
+  }
+  .link-admin .tenue {
+    margin: -6px 0 10px;
+  }
+  .link-admin .link-caja {
+    background: var(--dn-gris-extra);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .card > .tenue {
+    margin: -6px 0 16px;
+  }
+  .agregar {
+    margin-bottom: 8px;
+  }
+  .persona-datos {
+    min-width: 0;
+  }
+  .nombre-fila {
+    gap: 8px;
+  }
+  .acciones {
+    gap: 6px;
+  }
+  .excl-form {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .excl-form .select {
+    margin-top: 0;
+  }
+  .excl-texto {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--dn-gris);
+  }
+  .excl-form .casilla {
+    grid-column: 1 / 3;
+  }
+  .excl-form .btn {
+    grid-column: 3;
+  }
+  .excl-par {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vacio {
+    margin: 8px 0 0;
+  }
+  /* Misma especificidad que .card > .tenue y va después: gana su margen. */
+  .card > .nota {
+    margin: 14px 0 0;
+  }
+  @media (max-width: 560px) {
+    .excl-form {
+      grid-template-columns: 1fr;
+    }
+    .excl-form .casilla,
+    .excl-form .btn {
+      grid-column: 1;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Modal de confirmación con el look glass del app (nunca confirm() nativo).
+  // Modal de confirmación al estilo Drawnames: tarjeta gris claro con franja amarilla arriba y
+  // botones a todo el ancho. Nunca usar confirm() nativo.
   // Uso: <Confirmar bind:abierto titulo="..." texto="..." onconfirmar={() => ...} />
   let {
     abierto = $bindable(false),
@@ -38,10 +39,10 @@
       <h3>{titulo}</h3>
       {#if texto}<p>{texto}</p>{/if}
       <div class="modal-acciones">
-        <button type="button" class="btn" onclick={cerrar}>Cancelar</button>
-        <button type="button" class="btn {peligro ? 'btn-peligro' : 'btn-primario'}" onclick={ok}>
+        <button type="button" class="btn btn-bloque btn-seguir {peligro ? 'btn-primario' : ''}" onclick={ok}>
           {confirmar}
         </button>
+        <button type="button" class="btn btn-contorno btn-bloque" onclick={cerrar}>Cancelar</button>
       </div>
     </div>
   </div>
