@@ -355,6 +355,11 @@
   color: var(--dn-gris);
   word-break: break-all;
 }
+.link-palabras {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--dn-texto);
+}
 
 /* Pasos numerados */
 .pasos {

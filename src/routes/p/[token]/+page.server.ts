@@ -1,11 +1,12 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { asignaciones, grupos, miembros, sorteos } from '$lib/server/db/schema';
+import { normalizarToken } from '$lib/server/tokens';
 import type { Actions, PageServerLoad } from './$types';
 
 function cargar(token: string) {
-	const yo = db.select().from(miembros).where(eq(miembros.token, token)).get();
+	const yo = db.select().from(miembros).where(eq(miembros.token, normalizarToken(token))).get();
 	if (!yo) error(404, 'Ese link no existe o ya fue reemplazado. Pídele uno nuevo al organizador.');
 	const grupo = db.select().from(grupos).where(eq(grupos.id, yo.grupoId)).get()!;
 	const sorteo = db
@@ -19,6 +20,8 @@ function cargar(token: string) {
 
 export const load: PageServerLoad = ({ params }) => {
 	const { yo, grupo, sorteo } = cargar(params.token);
+	// Si lo escribieron a mano ("Sol Abrazo Canela"), deja la dirección limpia.
+	if (params.token !== yo.token) redirect(308, `/p/${yo.token}`);
 	const companeros = db
 		.select({ nombre: miembros.nombre })
 		.from(miembros)

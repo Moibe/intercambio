@@ -96,10 +96,16 @@
     </div>
   </div>
 
+  <!-- El dominio puede partirse donde sea; las tres palabras van juntas y en negritas,
+       que es lo que hay que recordar. -->
+  {#snippet link(ruta: 'g' | 'p', token: string)}
+    <span class="link-caja">{data.origen}/{ruta}/<wbr /><span class="link-palabras">{token}</span></span>
+  {/snippet}
+
   <div class="card link-admin">
     <h2>Tu link de organizador</h2>
     <p class="tenue">Guárdalo bien: es tu única forma de volver a este panel.</p>
-    <span class="link-caja">{linkAdmin}</span>
+    {@render link('g', data.grupo.adminToken)}
     <button class="btn btn-contorno btn-bloque copiar-admin" type="button" onclick={() => copiar(linkAdmin, 'admin')}>
       {copiado === 'admin' ? '¡Copiado!' : 'Copiar link de organizador'}
     </button>
@@ -143,7 +149,7 @@
                     {/if}
                   {/if}
                 </div>
-                <span class="link-caja">{linkDe(m.token)}</span>
+                {@render link('p', m.token)}
               </div>
             </div>
             <div class="fila acciones">

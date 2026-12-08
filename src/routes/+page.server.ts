@@ -12,7 +12,7 @@ export const actions: Actions = {
 		if (!nombre) return fail(400, { error: 'Ponle nombre al grupo.', nombre, organizador });
 		if (!organizador) return fail(400, { error: 'Dinos tu nombre.', nombre, organizador });
 
-		const adminToken = nuevoToken(14);
+		const adminToken = nuevoToken();
 		const g = db.insert(grupos).values({ nombre, adminToken }).returning().get();
 		db.insert(miembros).values({ grupoId: g.id, nombre: organizador, token: nuevoToken() }).run();
 

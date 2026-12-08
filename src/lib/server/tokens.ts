@@ -1,11 +1,45 @@
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { db } from '$lib/server/db';
+import { grupos, miembros } from '$lib/server/db/schema';
+import { PALABRAS } from '$lib/server/palabras';
 
-// Tokens legibles para links: sin 0/O/1/l/I para que se puedan dictar por teléfono.
-const ALFABETO = 'abcdefghjkmnpqrstuvwxyz23456789';
+// Links fáciles de recordar: tres palabras distintas separadas por guiones (sol-abrazo-canela).
+// Los links viejos (10–14 letras y números al azar) siguen funcionando: se buscan tal cual.
 
-export function nuevoToken(len = 10): string {
-	const bytes = randomBytes(len);
-	let out = '';
-	for (let i = 0; i < len; i++) out += ALFABETO[bytes[i] % ALFABETO.length];
-	return out;
+function tresPalabras(): string {
+	const elegidas: string[] = [];
+	while (elegidas.length < 3) {
+		const p = PALABRAS[randomInt(PALABRAS.length)];
+		if (!elegidas.includes(p)) elegidas.push(p);
+	}
+	return elegidas.join('-');
+}
+
+function enUso(token: string): boolean {
+	return (
+		!!db.select({ id: miembros.id }).from(miembros).where(eq(miembros.token, token)).get() ||
+		!!db.select({ id: grupos.id }).from(grupos).where(eq(grupos.adminToken, token)).get()
+	);
+}
+
+// Único entre los links de participantes Y de organizadores, para que una misma combinación
+// nunca signifique dos cosas.
+export function nuevoToken(): string {
+	for (let i = 0; i < 50; i++) {
+		const t = tresPalabras();
+		if (!enUso(t)) return t;
+	}
+	throw new Error('No se encontró una combinación libre de palabras.');
+}
+
+// Para quien escribe el link a mano: "Sol Abrazo Canela", "sol_abrazo_canela" o con acentos
+// llegan igual a "sol-abrazo-canela". No cambia los links viejos (ya son minúsculas y números).
+export function normalizarToken(t: string): string {
+	return t
+		.normalize('NFD')
+		.replace(/[̀-ͯ]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
 }

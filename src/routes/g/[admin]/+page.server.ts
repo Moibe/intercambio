@@ -1,19 +1,25 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { asignaciones, exclusiones, grupos, miembros, sorteos } from '$lib/server/db/schema';
-import { nuevoToken } from '$lib/server/tokens';
+import { normalizarToken, nuevoToken } from '$lib/server/tokens';
 import { sortear } from '$lib/server/sorteo';
 import type { Actions, PageServerLoad } from './$types';
 
 function cargarGrupo(adminToken: string) {
-	const g = db.select().from(grupos).where(eq(grupos.adminToken, adminToken)).get();
+	const g = db
+		.select()
+		.from(grupos)
+		.where(eq(grupos.adminToken, normalizarToken(adminToken)))
+		.get();
 	if (!g) error(404, 'Ese link de organizador no existe.');
 	return g;
 }
 
 export const load: PageServerLoad = ({ params, url }) => {
 	const grupo = cargarGrupo(params.admin);
+	// Si lo escribieron a mano ("Sol Abrazo Canela"), deja la dirección limpia.
+	if (params.admin !== grupo.adminToken) redirect(308, `/g/${grupo.adminToken}`);
 	const lista = db.select().from(miembros).where(eq(miembros.grupoId, grupo.id)).all();
 	const excl = db.select().from(exclusiones).where(eq(exclusiones.grupoId, grupo.id)).all();
 	const historial = db
