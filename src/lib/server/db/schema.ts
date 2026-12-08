@@ -8,6 +8,9 @@ export const grupos = sqliteTable('grupos', {
 	// Nombre que el organizador ya eligió para el siguiente sorteo, guardado antes de sortear.
 	// Se limpia cuando el sorteo se hace.
 	proximoSorteo: text('proximo_sorteo'),
+	// Última vez que el organizador o un participante abrió su link (para el superadmin:
+	// detectar grupos abandonados). Las visitas del superadmin no cuentan.
+	actividad: integer('actividad', { mode: 'timestamp' }),
 	creado: integer('creado', { mode: 'timestamp' })
 		.notNull()
 		.$defaultFn(() => new Date())

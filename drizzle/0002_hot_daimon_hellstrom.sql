@@ -1,0 +1,1 @@
+ALTER TABLE `grupos` ADD `actividad` integer;

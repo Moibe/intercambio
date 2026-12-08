@@ -36,6 +36,23 @@ export function registrarFallo(ip: string, ahora = Date.now()): void {
 	porIp.set(ip, r);
 }
 
+// Para el superadmin: IPs bloqueadas ahora o con fallos recientes.
+export function bloqueos(ahora = Date.now()) {
+	const lista: { ip: string; bloqueadaHasta: Date | null; fallos: number }[] = [];
+	for (const [ip, r] of porIp) {
+		const fallos = r.fallos.filter((t) => ahora - t < VENTANA).length;
+		const bloqueada = r.hasta > ahora;
+		if (bloqueada || fallos > 0) {
+			lista.push({ ip, bloqueadaHasta: bloqueada ? new Date(r.hasta) : null, fallos });
+		}
+	}
+	return lista.sort((a, b) => Number(!!b.bloqueadaHasta) - Number(!!a.bloqueadaHasta) || b.fallos - a.fallos);
+}
+
+export function desbloquear(ip: string): void {
+	porIp.delete(ip);
+}
+
 // Limpieza para que el mapa no crezca sin fin.
 setInterval(() => {
 	const ahora = Date.now();

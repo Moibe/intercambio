@@ -6,6 +6,8 @@ declare global {
 		interface Locals {
 			// true si esta IP probó demasiados links que no existen (hooks.server.ts)
 			bloqueado: boolean;
+			// true si trae la cookie de sesión del superadmin (/super)
+			esSuper: boolean;
 		}
 		// interface PageData {}
 		// interface PageState {}
