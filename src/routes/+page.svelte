@@ -7,20 +7,21 @@
 
   const beneficios = [
     'Cada quien recibe su propio link: sin cuentas ni contraseñas.',
-    'Exclusiones para que no te toque tu pareja.',
+    'Exclusiones para que no te toque tu pareja, tu roomie o quien tú decidas.',
     'Nadie repite a quien le tocó la vez pasada.'
   ];
 </script>
 
 <svelte:head>
-  <title>Intercambio de regalos</title>
+  <title>Intercambio de regalos · familia, trabajo y amigos</title>
 </svelte:head>
 
 <div class="pagina-ancha">
   <section class="hero">
     <div class="hero-texto">
       <Regalo size={96} agitar />
-      <h1>¡Organiza el intercambio de regalos de tu familia!</h1>
+      <h1>¡Organiza tu intercambio de regalos!</h1>
+      <p class="lema">Con la familia, en el trabajo o con tu grupo de amigos.</p>
       <ul class="beneficios">
         {#each beneficios as b (b)}
           <li>
@@ -76,7 +77,7 @@
       <li class="paso">
         <span class="paso-num">1</span>
         <div>
-          <h3>Crea el grupo y agrega a la familia</h3>
+          <h3>Crea el grupo y agrega a todos</h3>
           <p>Tú eres el organizador y recibes un link para volver a tu panel.</p>
         </div>
       </li>
@@ -84,7 +85,7 @@
         <span class="paso-num">2</span>
         <div>
           <h3>Define las exclusiones</h3>
-          <p>Parejas, papás e hijos: quien no deba regalarle a alguien, no le toca.</p>
+          <p>Parejas, hermanos, compañeros de la misma área: quien no deba regalarle a alguien, no le toca.</p>
         </div>
       </li>
       <li class="paso">
@@ -115,7 +116,13 @@
   .hero-texto h1 {
     font-size: 32px;
     line-height: 40px;
-    margin: 18px 0 20px;
+    margin: 18px 0 8px;
+  }
+  .lema {
+    margin: 0 0 20px;
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--dn-gris);
   }
   .beneficios {
     list-style: none;

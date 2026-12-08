@@ -172,7 +172,7 @@
   <!-- Exclusiones -->
   <div class="card">
     <h2>Exclusiones</h2>
-    <p class="tenue">Quién NO puede regalarle a quién: parejas, papás e hijos, etc.</p>
+    <p class="tenue">Quién NO puede regalarle a quién: parejas, hermanos, compañeros de la misma área, etc.</p>
     {#if data.miembros.length >= 2}
       <form method="POST" action="?/excluir" use:enhance class="excl-form">
         <select name="a" class="select" required aria-label="Quién">

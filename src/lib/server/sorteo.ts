@@ -2,7 +2,7 @@
 //  - nadie se regale a sí mismo,
 //  - se respeten las exclusiones (parejas, etc.),
 //  - y, si se puede, nadie repita a quien le tocó en el sorteo anterior.
-// Es un backtracking aleatorizado: con familias de hasta decenas de personas
+// Es un backtracking aleatorizado: con grupos de hasta decenas de personas
 // encuentra solución al instante. Si con "no repetir" no hay solución, lo
 // intenta sin esa regla y lo reporta en `sinRepetir=false`.
 

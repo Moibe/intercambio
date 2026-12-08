@@ -11,7 +11,7 @@
     <Regalo size={72} />
     <div>
       <h1>¿Cómo funciona?</h1>
-      <p class="sub">Tres pasos, sin cuentas ni contraseñas.</p>
+      <p class="sub">Cuatro pasos, sin cuentas ni contraseñas. Igual para la familia, la oficina o los amigos.</p>
     </div>
   </div>
 
@@ -30,7 +30,7 @@
       <li class="paso">
         <span class="paso-num">2</span>
         <div>
-          <h3>Agrega a la familia y las exclusiones</h3>
+          <h3>Agrega a los participantes y las exclusiones</h3>
           <p>
             Cada persona agregada obtiene su <strong>link personal</strong>. Las exclusiones definen quién
             no puede regalarle a quién, en un sentido o en ambos.

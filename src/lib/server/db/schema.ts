@@ -1,6 +1,6 @@
 import { sqliteTable, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-// Un grupo = una familia / círculo. El organizador entra con su adminToken.
+// Un grupo = una familia, una oficina, un grupo de amigos... El organizador entra con su adminToken.
 export const grupos = sqliteTable('grupos', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	nombre: text('nombre').notNull(),

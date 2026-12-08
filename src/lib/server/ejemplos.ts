@@ -66,11 +66,30 @@ const NOMBRES_HOMBRE = [
 
 const NOMBRES = ['Moi', ...NOMBRES_MUJER, ...NOMBRES_HOMBRE];
 
+// La mitad de las veces sale una familia con apellido; la otra mitad, uno de trabajo o de amigos.
+const TRABAJO_Y_AMIGOS = [
+	'Intercambio de la oficina',
+	'Intercambio del equipo de Ventas',
+	'Posada de Recursos Humanos',
+	'Intercambio del área de Sistemas',
+	'Intercambio de Contabilidad',
+	'Intercambio de los amigos de la prepa',
+	'Intercambio de las amigas del gym',
+	'Intercambio de los compas del futbol',
+	'Intercambio de la generación 2015',
+	'Intercambio del club de lectura',
+	'Intercambio de los vecinos',
+	'Intercambio del grupo de la uni'
+];
+
 const alAzar = <T>(lista: readonly T[]): T => lista[randomInt(lista.length)];
 
 export function ejemploAlAzar() {
 	return {
-		grupo: `Intercambio de la Familia ${alAzar(APELLIDOS)}`,
+		grupo:
+			randomInt(2) === 0
+				? `Intercambio de la Familia ${alAzar(APELLIDOS)}`
+				: alAzar(TRABAJO_Y_AMIGOS),
 		nombre: alAzar(NOMBRES)
 	};
 }

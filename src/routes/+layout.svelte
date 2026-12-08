@@ -29,7 +29,7 @@
     {@render children()}
   </main>
   <footer>
-    <p>Intercambio de regalos · hecho para la familia</p>
+    <p>Intercambio de regalos · para la familia, el trabajo y los amigos</p>
   </footer>
 </div>
 
