@@ -48,6 +48,7 @@
             class="input"
             placeholder={data.ejemplo.grupo}
             value={form?.nombre ?? ''}
+            autocomplete="off"
             required
           />
         </div>
@@ -59,6 +60,7 @@
             class="input"
             placeholder={data.ejemplo.nombre}
             value={form?.organizador ?? ''}
+            autocomplete="off"
             required
           />
         </div>
