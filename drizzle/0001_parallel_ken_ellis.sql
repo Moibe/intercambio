@@ -1,0 +1,1 @@
+ALTER TABLE `grupos` ADD `proximo_sorteo` text;

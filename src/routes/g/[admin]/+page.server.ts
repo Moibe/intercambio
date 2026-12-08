@@ -142,7 +142,17 @@ export const actions: Actions = {
 		db.insert(asignaciones)
 			.values(r.pares.map((p) => ({ sorteoId: s.id, daId: p.daId, recibeId: p.recibeId })))
 			.run();
+		db.update(grupos).set({ proximoSorteo: null }).where(eq(grupos.id, grupo.id)).run();
 		return { ok: true, sorteado: true, sinRepetir: r.sinRepetir };
+	},
+
+	guardarNombre: async ({ params, request }) => {
+		// Guarda el nombre del siguiente sorteo sin sortear todavía.
+		const grupo = cargarGrupo(params.admin);
+		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
+		if (!nombre) return fail(400, { error: 'Escribe el nombre del sorteo.' });
+		db.update(grupos).set({ proximoSorteo: nombre }).where(eq(grupos.id, grupo.id)).run();
+		return { ok: true, nombreGuardado: true };
 	},
 
 	borrarSorteo: async ({ params, request }) => {

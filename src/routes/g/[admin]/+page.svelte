@@ -13,6 +13,7 @@
   const ultimo = $derived(data.sorteos[0] ?? null);
   const vistoDe = (id: number) => data.vistos.find((v) => v.daId === id)?.visto ?? null;
 
+  let nombreGuardado = $state(false);
   let copiado = $state<string | null>(null);
   async function copiar(texto: string, clave: string) {
     try {
@@ -219,21 +220,43 @@
     {:else}
       <p class="tenue">Cuando estén todos y las exclusiones, sortea. Después manda a cada quien su link.</p>
     {/if}
-    <form method="POST" action="?/sortear" use:enhance>
+    <!-- "Guardar" solo guarda el nombre (formaction); "Sortear" sortea con ese nombre.
+         reset:false para que el campo muestre lo guardado en vez de vaciarse. -->
+    <form
+      method="POST"
+      action="?/sortear"
+      use:enhance={() =>
+        async ({ result, update }) => {
+          await update({ reset: false });
+          if (result.type === 'success' && result.data?.nombreGuardado) {
+            nombreGuardado = true;
+            setTimeout(() => (nombreGuardado = false), 1800);
+          }
+        }}
+    >
       <div class="campo">
         <label for="nombre-sorteo">Nombre del sorteo</label>
-        <input
-          id="nombre-sorteo"
-          name="nombre"
-          class="input"
-          placeholder="Navidad {new Date().getFullYear()}"
-          required
-          autocomplete="off"
-        />
+        <div class="fila fila-inline">
+          <input
+            id="nombre-sorteo"
+            name="nombre"
+            class="input"
+            placeholder="Navidad {new Date().getFullYear()}"
+            value={data.grupo.proximoSorteo ?? ''}
+            required
+            autocomplete="off"
+          />
+          <button class="btn btn-contorno" type="submit" formaction="?/guardarNombre">
+            {nombreGuardado ? '¡Guardado!' : 'Guardar'}
+          </button>
+        </div>
       </div>
       <button class="btn btn-primario btn-bloque btn-seguir" type="submit" disabled={data.miembros.length < 2}>
         {ultimo ? 'Sortear de nuevo' : 'Sortear'}
       </button>
+      {#if data.miembros.length < 2}
+        <p class="tenue falta">Agrega al menos 2 personas para poder sortear.</p>
+      {/if}
     </form>
     <p class="tenue nota">
       Tú también participas, así que aquí no se muestra a quién le toca a cada quien. Ábrelo desde tu
@@ -350,6 +373,11 @@
   /* Misma especificidad que .card > .tenue y va después: gana su margen. */
   .card > .nota {
     margin: 14px 0 0;
+  }
+  .falta {
+    margin: 10px 0 0;
+    font-size: 14px;
+    text-align: center;
   }
   @media (max-width: 560px) {
     .excl-form {

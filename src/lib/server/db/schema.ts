@@ -5,6 +5,9 @@ export const grupos = sqliteTable('grupos', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	nombre: text('nombre').notNull(),
 	adminToken: text('admin_token').notNull().unique(),
+	// Nombre que el organizador ya eligió para el siguiente sorteo, guardado antes de sortear.
+	// Se limpia cuando el sorteo se hace.
+	proximoSorteo: text('proximo_sorteo'),
 	creado: integer('creado', { mode: 'timestamp' })
 		.notNull()
 		.$defaultFn(() => new Date())
