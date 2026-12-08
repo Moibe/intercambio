@@ -46,7 +46,7 @@
             id="nombre"
             name="nombre"
             class="input"
-            placeholder="Familia Briseño"
+            placeholder="Intercambio de la Familia Briseño"
             value={form?.nombre ?? ''}
             required
           />
@@ -57,7 +57,7 @@
             id="organizador"
             name="organizador"
             class="input"
-            placeholder="Moisés"
+            placeholder="Moi"
             value={form?.organizador ?? ''}
             required
           />
