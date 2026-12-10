@@ -82,6 +82,20 @@ export const asignaciones = sqliteTable(
 	(t) => [uniqueIndex('asignaciones_unq').on(t.sorteoId, t.daId)]
 );
 
+// Lista de deseos de cada participante. Es de la persona (no de un sorteo): la va
+// ajustando y sirve año con año. La ve quien le regala, después de destapar.
+export const deseos = sqliteTable('deseos', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	miembroId: integer('miembro_id')
+		.notNull()
+		.references(() => miembros.id, { onDelete: 'cascade' }),
+	texto: text('texto').notNull(),
+	url: text('url'),
+	creado: integer('creado', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
 export type Grupo = typeof grupos.$inferSelect;
 export type Miembro = typeof miembros.$inferSelect;
 export type Exclusion = typeof exclusiones.$inferSelect;

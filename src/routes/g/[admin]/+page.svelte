@@ -11,6 +11,7 @@
   const linkDe = (token: string) => `${data.origen}/p/${token}`;
   const linkAdmin = $derived(`${data.origen}/g/${data.grupo.adminToken}`);
   const ultimo = $derived(data.sorteos[0] ?? null);
+  const deseosDe = (id: number) => data.deseos.find((d) => d.miembroId === id)?.n ?? 0;
   const vistoDe = (id: number) => data.vistos.find((v) => v.daId === id)?.visto ?? null;
 
   // Estado del último sorteo, siempre a la vista (sale de la base, no de la respuesta del
@@ -202,6 +203,9 @@
                     {:else}
                       <span class="chip">aún no lo abre</span>
                     {/if}
+                  {/if}
+                  {#if deseosDe(m.id) > 0}
+                    <span class="chip chip-aviso">{deseosDe(m.id)} {deseosDe(m.id) === 1 ? 'deseo' : 'deseos'}</span>
                   {/if}
                 </div>
                 {@render link('p', m.token)}

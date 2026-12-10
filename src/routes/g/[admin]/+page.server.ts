@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { asignaciones, exclusiones, grupos, miembros, sorteos } from '$lib/server/db/schema';
+import { asignaciones, deseos, exclusiones, grupos, miembros, sorteos } from '$lib/server/db/schema';
 import { normalizarToken, nuevoToken } from '$lib/server/tokens';
 import { marcarActividad } from '$lib/server/actividad';
 import { sortear } from '$lib/server/sorteo';
@@ -83,6 +83,14 @@ export const load: PageServerLoad =({ params, url, locals }) => {
 		// Solo del sorteo más reciente, y solo quién ya abrió su resultado (no a quién le tocó:
 		// el organizador también participa y no debe poder espiar).
 		vistos: asig.map((a) => ({ daId: a.daId, visto: a.visto })),
+		// Solo cuántos deseos anotó cada quien, no cuáles.
+		deseos: db
+			.select({ miembroId: deseos.miembroId, n: count() })
+			.from(deseos)
+			.innerJoin(miembros, eq(miembros.id, deseos.miembroId))
+			.where(eq(miembros.grupoId, grupo.id))
+			.groupBy(deseos.miembroId)
+			.all(),
 		origen: url.origin
 	};
 };

@@ -4,9 +4,9 @@
   import { backOut } from 'svelte/easing';
   import Regalo from '$lib/Regalo.svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
-  import type { PageData } from './$types';
+  import type { ActionData, PageData } from './$types';
 
-  let { data }: { data: PageData } = $props();
+  let { data, form }: { data: PageData; form: ActionData } = $props();
 
   // Si ya lo había abierto antes, se muestra directo; si no, hay que "destapar".
   // svelte-ignore state_referenced_locally
@@ -87,6 +87,64 @@
       {/if}
     </div>
   {/if}
+
+  <!-- Lo que quiere quien me tocó: solo después de destapar -->
+  {#if revelado && data.asignacion?.visto}
+    <div class="card">
+      <h2>Lo que le gustaría a {data.asignacion.recibe}</h2>
+      {#if data.deseosDeQuienMeToco.length === 0}
+        <p class="tenue sin-margen">
+          Todavía no anota nada en su lista de deseos. Vuelve a abrir tu link más adelante.
+        </p>
+      {:else}
+        <ul class="lista deseos">
+          {#each data.deseosDeQuienMeToco as d (d.id)}
+            <li>
+              <span class="deseo">
+                {d.texto}
+                {#if d.url}<a href={d.url} target="_blank" rel="noopener noreferrer nofollow">Ver link</a>{/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  {/if}
+
+  <!-- Mi lista de deseos -->
+  <div class="card">
+    <h2>Mi lista de deseos <span class="chip chip-azul">{data.misDeseos.length}</span></h2>
+    <p class="tenue">
+      Ayuda a quien te regala: anota ideas de lo que te gustaría. Solo las ve la persona a la que le
+      tocaste.
+    </p>
+    {#if form?.errorDeseo}
+      <div class="aviso aviso-error">{form.errorDeseo}</div>
+    {/if}
+    {#if data.misDeseos.length < data.maxDeseos}
+      <form method="POST" action="?/agregarDeseo" use:enhance class="deseo-form">
+        <input name="texto" class="input" placeholder="Un libro, calcetines divertidos…" maxlength="200" required autocomplete="off" aria-label="Deseo" />
+        <input name="url" class="input" placeholder="Link (opcional)" maxlength="500" autocomplete="off" inputmode="url" aria-label="Link opcional" />
+        <button class="btn" type="submit">Agregar</button>
+      </form>
+    {/if}
+    {#if data.misDeseos.length > 0}
+      <ul class="lista deseos">
+        {#each data.misDeseos as d (d.id)}
+          <li>
+            <span class="deseo">
+              {d.texto}
+              {#if d.url}<a href={d.url} target="_blank" rel="noopener noreferrer nofollow">Ver link</a>{/if}
+            </span>
+            <form method="POST" action="?/quitarDeseo" use:enhance>
+              <input type="hidden" name="id" value={d.id} />
+              <button class="btn-quitar" type="submit">Quitar</button>
+            </form>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
 
   <div class="card">
     <h2>Participan <span class="chip chip-azul">{data.companeros.length}</span></h2>
@@ -181,6 +239,39 @@
   @media (prefers-reduced-motion: reduce) {
     .confeti {
       display: none;
+    }
+  }
+
+  .card > .tenue {
+    margin: -6px 0 16px;
+  }
+  .card > .sin-margen {
+    margin: -6px 0 0;
+  }
+  .deseo-form {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .deseo-form .input {
+    margin-top: 0;
+    min-width: 0;
+  }
+  .deseo {
+    min-width: 0;
+    flex: 1;
+    word-break: break-word;
+  }
+  .deseo a {
+    margin-left: 8px;
+    font-weight: 700;
+    color: var(--dn-azul-link);
+    white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    .deseo-form {
+      grid-template-columns: 1fr;
     }
   }
 
