@@ -23,6 +23,10 @@
   );
 
   let nombreGuardado = $state(false);
+  // null = lo decide si ya hay un nombre guardado para el siguiente intercambio;
+  // true/false = el organizador abrió u ocultó las opciones.
+  let masOpciones = $state<boolean | null>(null);
+  const opcionesAbiertas = $derived(masOpciones ?? !!data.grupo.proximoSorteo);
   let copiado = $state<string | null>(null);
   async function copiar(texto: string, clave: string) {
     try {
@@ -50,6 +54,7 @@
   let formQuitar: HTMLFormElement;
   let formBorrarSorteo: HTMLFormElement;
   let formRegenerar: HTMLFormElement;
+  let formRehacer: HTMLFormElement;
   let idPendiente = $state(0);
 
   function quitarMiembro(id: number, nombre: string) {
@@ -74,6 +79,26 @@
         idPendiente = id;
         queueMicrotask(() => formRegenerar.requestSubmit());
       }
+    );
+  }
+  function rehacerSorteo() {
+    if (!ultimo) return;
+    const anterior = data.sorteos[1];
+    pedirConfirmacion(
+      `¿Volver a sortear "${ultimo.nombre}"?`,
+      [
+        'Se reemplaza el sorteo actual y a cada quien le puede tocar alguien distinto.',
+        yaVieron === 1
+          ? 'La persona que ya vio su resultado tendrá que volver a abrir su link.'
+          : yaVieron > 1
+            ? `Las ${yaVieron} personas que ya vieron su resultado tendrán que volver a abrir su link.`
+            : '',
+        anterior ? `Se sigue evitando repetir a quien le tocó en "${anterior.nombre}".` : ''
+      ]
+        .filter(Boolean)
+        .join(' '),
+      'Sí, volver a sortear',
+      () => queueMicrotask(() => formRehacer.requestSubmit())
     );
   }
   function borrarSorteo(id: number, nombre: string) {
@@ -120,7 +145,7 @@
     </button>
   </div>
 
-  {#if form?.error}
+  {#if form?.error && !form?.enSorteo}
     <div class="aviso aviso-error">{form.error}</div>
   {/if}
   {#if ultimo}
@@ -218,6 +243,11 @@
         <button class="btn" type="submit">Agregar exclusión</button>
       </form>
     {/if}
+    {#if ultimo}
+      <p class="tenue pista">
+        Ya sorteaste: si cambias las exclusiones, vuelve a sortear (en "Sorteo", abajo) para que se apliquen.
+      </p>
+    {/if}
 
     {#if data.exclusiones.length === 0}
       <p class="tenue vacio">Sin exclusiones: cualquiera le puede tocar a cualquiera.</p>
@@ -246,18 +276,9 @@
   </div>
 
   <!-- Sorteo -->
-  <div class="card">
-    <h2>Sorteo</h2>
-    {#if ultimo}
-      <p class="tenue">
-        Vigente: <strong>{ultimo.nombre}</strong>, del {fecha(ultimo.creado)}. Un sorteo nuevo lo
-        reemplaza y evita que alguien repita a quien le tocó en este.
-      </p>
-    {:else}
-      <p class="tenue">Cuando estén todos y las exclusiones, sortea. Después manda a cada quien su link.</p>
-    {/if}
-    <!-- "Guardar" solo guarda el nombre (formaction); "Sortear" sortea con ese nombre.
-         reset:false para que el campo muestre lo guardado en vez de vaciarse. -->
+  <!-- El formulario (nombre + Guardar + Sortear). "Guardar" solo guarda el nombre (formaction).
+       reset:false para que el campo muestre lo guardado en vez de vaciarse. -->
+  {#snippet formSorteo()}
     <form
       method="POST"
       action="?/sortear"
@@ -268,6 +289,7 @@
             nombreGuardado = true;
             setTimeout(() => (nombreGuardado = false), 1800);
           }
+          if (result.type === 'success' && result.data?.sorteado) masOpciones = null;
         }}
     >
       <div class="campo">
@@ -277,7 +299,7 @@
             id="nombre-sorteo"
             name="nombre"
             class="input"
-            placeholder="Navidad {new Date().getFullYear()}"
+            placeholder="Navidad {ultimo ? new Date(ultimo.creado).getFullYear() + 1 : new Date().getFullYear()}"
             value={data.grupo.proximoSorteo ?? ''}
             required
             autocomplete="off"
@@ -288,16 +310,67 @@
         </div>
       </div>
       <button class="btn btn-primario btn-bloque btn-seguir" type="submit" disabled={data.miembros.length < 2}>
-        {ultimo ? 'Sortear de nuevo' : 'Sortear'}
+        Sortear
       </button>
       {#if data.miembros.length < 2}
         <p class="tenue falta">Agrega al menos 2 personas para poder sortear.</p>
       {/if}
     </form>
+  {/snippet}
+
+  <div class="card" id="sorteo">
+    <h2>Sorteo</h2>
+    {#if form?.error && form?.enSorteo}
+      <div class="aviso aviso-error">{form.error}</div>
+    {/if}
+    {#if !ultimo}
+      <p class="tenue">Cuando estén todos y las exclusiones, sortea. Después manda a cada quien su link.</p>
+      {@render formSorteo()}
+    {:else}
+      <p class="tenue">Vigente: <strong>{ultimo.nombre}</strong>, del {fecha(ultimo.creado)}.</p>
+      {#if sinAsignacion.length > 0}
+        <button class="btn btn-primario btn-bloque btn-seguir" type="button" onclick={rehacerSorteo}>
+          Volver a sortear "{ultimo.nombre}"
+        </button>
+      {/if}
+    {/if}
     <p class="tenue nota">
       Tú también participas, así que aquí no se muestra a quién le toca a cada quien. Ábrelo desde tu
       propio link personal, como todos.
     </p>
+
+    <!-- Ya sorteado: lo de volver a sortear queda guardado detrás de un enlace -->
+    {#if ultimo}
+      {#if !opcionesAbiertas}
+        <button class="mas-opciones" type="button" onclick={() => (masOpciones = true)}>
+          {sinAsignacion.length > 0 ? 'Empezar otro intercambio' : 'Volver a sortear o empezar otro intercambio'}
+        </button>
+      {:else}
+        <div class="opciones">
+          {#if sinAsignacion.length === 0}
+            <div class="opcion">
+              <h3>Volver a sortear "{ultimo.nombre}"</h3>
+              <p class="tenue">
+                Si cambiaron las exclusiones o algo salió mal. Reemplaza este sorteo: a cada quien le puede
+                tocar alguien distinto, aunque ya haya visto su resultado.
+              </p>
+              <button class="btn btn-contorno btn-bloque" type="button" onclick={rehacerSorteo}>
+                Volver a sortear
+              </button>
+            </div>
+          {/if}
+          <div class="opcion">
+            <h3>Empezar otro intercambio</h3>
+            <p class="tenue">
+              Para el siguiente, por ejemplo el del próximo año. "{ultimo.nombre}" queda en el historial y
+              nadie repetirá a quien le tocó ahí.
+            </p>
+            {@render formSorteo()}
+          </div>
+          <button class="mas-opciones" type="button" onclick={() => (masOpciones = false)}>Ocultar</button>
+        </div>
+      {/if}
+    {/if}
   </div>
 
   <!-- Historial -->
@@ -333,6 +406,17 @@
 <form method="POST" action="?/borrarSorteo" use:enhance bind:this={formBorrarSorteo} hidden>
   <input type="hidden" name="id" value={idPendiente} />
 </form>
+<form
+  method="POST"
+  action="?/rehacer"
+  bind:this={formRehacer}
+  hidden
+  use:enhance={() =>
+    async ({ result, update }) => {
+      await update();
+      if (result.type === 'success') masOpciones = null;
+    }}
+></form>
 
 <Confirmar
   bind:abierto={modalAbierto}
@@ -416,6 +500,41 @@
   .repeticion {
     display: block;
     margin-top: 4px;
+  }
+  .mas-opciones {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 700 15px var(--font-body);
+    color: var(--dn-azul-link);
+    cursor: pointer;
+  }
+  .mas-opciones:hover {
+    text-decoration: underline;
+  }
+  .opciones {
+    display: grid;
+    gap: 22px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--dn-gris-claro);
+  }
+  .opciones .mas-opciones {
+    margin-top: 0;
+    justify-self: start;
+  }
+  .opcion h3 {
+    margin: 0 0 4px;
+    font: 700 16px/24px var(--font-headings);
+  }
+  .opcion > .tenue {
+    margin: 0 0 12px;
+  }
+  .pista {
+    margin: 12px 0 0;
+    font-size: 14px;
   }
   .falta {
     margin: 10px 0 0;

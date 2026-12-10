@@ -19,7 +19,43 @@ function cargarGrupo(adminToken: string, locals: App.Locals) {
 	return g;
 }
 
-export const load: PageServerLoad = ({ params, url, locals }) => {
+// Sorteos del grupo, del más reciente al más viejo.
+function ultimosSorteos(grupoId: number, cuantos: number) {
+	return db
+		.select()
+		.from(sorteos)
+		.where(eq(sorteos.grupoId, grupoId))
+		.orderBy(desc(sorteos.id))
+		.limit(cuantos)
+		.all();
+}
+
+// Lo que necesita sortear(): participantes, exclusiones y las asignaciones del sorteo
+// contra el que no se debe repetir (si hay).
+function datosParaSortear(grupoId: number, evitarSorteoId: number | undefined) {
+	const ids = db
+		.select({ id: miembros.id })
+		.from(miembros)
+		.where(eq(miembros.grupoId, grupoId))
+		.all()
+		.map((m) => m.id);
+	const excl = db
+		.select()
+		.from(exclusiones)
+		.where(eq(exclusiones.grupoId, grupoId))
+		.all()
+		.map((e) => ({ daId: e.miembroId, recibeId: e.excluidoId }));
+	const evitar = evitarSorteoId
+		? db
+				.select({ daId: asignaciones.daId, recibeId: asignaciones.recibeId })
+				.from(asignaciones)
+				.where(eq(asignaciones.sorteoId, evitarSorteoId))
+				.all()
+		: [];
+	return [ids, excl, evitar] as const;
+}
+
+export const load: PageServerLoad =({ params, url, locals }) => {
 	const grupo = cargarGrupo(params.admin, locals);
 	// Si lo escribieron a mano ("Sol Abrazo Canela"), deja la dirección limpia.
 	if (params.admin !== grupo.adminToken) redirect(308, `/g/${grupo.adminToken}`);
@@ -108,50 +144,52 @@ export const actions: Actions = {
 		return { ok: true };
 	},
 
+	// Otro intercambio (el del próximo año): el vigente queda en el historial y el nuevo evita
+	// repetirlo.
 	sortear: async ({ params, request, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
-		if (!nombre) return fail(400, { error: 'Ponle nombre al sorteo (ej. Navidad 2026).' });
+		if (!nombre) return fail(400, { error: 'Ponle nombre al sorteo (ej. Navidad 2026).', enSorteo: true });
 
-		const ids = db
-			.select({ id: miembros.id })
-			.from(miembros)
-			.where(eq(miembros.grupoId, grupo.id))
-			.all()
-			.map((m) => m.id);
-		const excl = db
-			.select()
-			.from(exclusiones)
-			.where(eq(exclusiones.grupoId, grupo.id))
-			.all()
-			.map((e) => ({ daId: e.miembroId, recibeId: e.excluidoId }));
+		const [vigente] = ultimosSorteos(grupo.id, 1);
+		const r = sortear(...datosParaSortear(grupo.id, vigente?.id));
+		if (!r.ok) return fail(400, { error: r.motivo, enSorteo: true });
 
-		const previo = db
-			.select()
-			.from(sorteos)
-			.where(eq(sorteos.grupoId, grupo.id))
-			.orderBy(desc(sorteos.id))
-			.get();
-		const anterior = previo
-			? db
-					.select({ daId: asignaciones.daId, recibeId: asignaciones.recibeId })
-					.from(asignaciones)
-					.where(eq(asignaciones.sorteoId, previo.id))
-					.all()
-			: [];
+		db.transaction((tx) => {
+			const s = tx
+				.insert(sorteos)
+				.values({ grupoId: grupo.id, nombre, sinRepetir: r.sinRepetir })
+				.returning()
+				.get();
+			tx.insert(asignaciones)
+				.values(r.pares.map((p) => ({ sorteoId: s.id, daId: p.daId, recibeId: p.recibeId })))
+				.run();
+			tx.update(grupos).set({ proximoSorteo: null }).where(eq(grupos.id, grupo.id)).run();
+		});
+		return { ok: true, sorteado: true, sinRepetir: r.sinRepetir };
+	},
 
-		const r = sortear(ids, excl, anterior);
-		if (!r.ok) return fail(400, { error: r.motivo });
+	// Rehacer el MISMO intercambio (cambió la lista o una exclusión): reemplaza el sorteo vigente
+	// y sigue evitando repetir el intercambio anterior a él, no el que se está rehaciendo.
+	rehacer: async ({ params, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals);
+		const [vigente, anteriorAlVigente] = ultimosSorteos(grupo.id, 2);
+		if (!vigente) return fail(400, { error: 'Todavía no hay un sorteo que rehacer.', enSorteo: true });
 
-		const s = db
-			.insert(sorteos)
-			.values({ grupoId: grupo.id, nombre, sinRepetir: r.sinRepetir })
-			.returning()
-			.get();
-		db.insert(asignaciones)
-			.values(r.pares.map((p) => ({ sorteoId: s.id, daId: p.daId, recibeId: p.recibeId })))
-			.run();
-		db.update(grupos).set({ proximoSorteo: null }).where(eq(grupos.id, grupo.id)).run();
+		const r = sortear(...datosParaSortear(grupo.id, anteriorAlVigente?.id));
+		if (!r.ok) return fail(400, { error: r.motivo, enSorteo: true });
+
+		db.transaction((tx) => {
+			tx.delete(sorteos).where(eq(sorteos.id, vigente.id)).run(); // en cascada: sus asignaciones
+			const s = tx
+				.insert(sorteos)
+				.values({ grupoId: grupo.id, nombre: vigente.nombre, sinRepetir: r.sinRepetir })
+				.returning()
+				.get();
+			tx.insert(asignaciones)
+				.values(r.pares.map((p) => ({ sorteoId: s.id, daId: p.daId, recibeId: p.recibeId })))
+				.run();
+		});
 		return { ok: true, sorteado: true, sinRepetir: r.sinRepetir };
 	},
 
