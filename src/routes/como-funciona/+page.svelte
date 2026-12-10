@@ -23,7 +23,8 @@
           <h3>El organizador crea el grupo</h3>
           <p>
             Pone el nombre del grupo y el suyo. Recibe un <strong>link de organizador</strong> que debe
-            guardar: es la única forma de volver al panel.
+            guardar: es la única forma de volver al panel. Ahí puede poner la
+            <strong>fecha del intercambio y el presupuesto</strong>, que todos verán en su link.
           </p>
         </div>
       </li>
@@ -52,8 +53,9 @@
         <div>
           <h3>Cada quien destapa su regalo</h3>
           <p>
-            Al abrir su link, cada quien ve a quién le regala. El organizador sabe quién ya lo abrió, pero
-            no a quién le tocó a nadie.
+            Al abrir su link, cada quien ve a quién le regala y su <strong>lista de deseos</strong>. Cada quien
+            anota la suya para ayudar a quien le regala. El organizador sabe quién ya lo abrió, pero no a
+            quién le tocó a nadie.
           </p>
         </div>
       </li>

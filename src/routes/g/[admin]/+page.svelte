@@ -5,6 +5,7 @@
   import Confirmar from '$lib/Confirmar.svelte';
   import Regalo from '$lib/Regalo.svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
+  import { formatearFecha, formatearPresupuesto } from '$lib/detalles';
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -40,6 +41,7 @@
   });
 
   let nombreGuardado = $state(false);
+  let detallesGuardados = $state(false);
   // null = lo decide si ya hay un nombre guardado para el siguiente intercambio;
   // true/false = el organizador abrió u ocultó las opciones.
   let masOpciones = $state<boolean | null>(null);
@@ -194,6 +196,60 @@
     {/if}
   {/if}
 
+  <!-- Fecha y presupuesto: los ven todos en su link -->
+  <div class="card">
+    <h2>Fecha y presupuesto</h2>
+    {#if data.grupo.fecha || data.grupo.presupuesto}
+      <p class="tenue">
+        Así los ven todos en su link:
+        {#if data.grupo.fecha}<strong>{formatearFecha(data.grupo.fecha)}</strong>{/if}{#if data.grupo.fecha && data.grupo.presupuesto}{' · '}{/if}{#if data.grupo.presupuesto}<strong>{formatearPresupuesto(data.grupo.presupuesto)}</strong> por regalo{/if}.
+      </p>
+    {:else}
+      <p class="tenue">Opcionales. Todos los verán en su link y puedes cambiarlos cuando quieras.</p>
+    {/if}
+    {#if form?.errorDetalles}
+      <div class="aviso aviso-error">{form.errorDetalles}</div>
+    {/if}
+    <form
+      method="POST"
+      action="?/guardarDetalles"
+      use:enhance={() =>
+        async ({ result, update }) => {
+          await update({ reset: false });
+          if (result.type === 'success' && result.data?.detallesGuardados) {
+            detallesGuardados = true;
+            setTimeout(() => (detallesGuardados = false), 1800);
+          }
+        }}
+    >
+      <div class="detalles-form">
+        <div class="campo">
+          <label for="fecha">Fecha del intercambio</label>
+          <input id="fecha" name="fecha" type="date" class="input" defaultValue={data.grupo.fecha ?? ''} />
+        </div>
+        <div class="campo">
+          <label for="presupuesto">Presupuesto por regalo</label>
+          <div class="con-signo">
+            <span aria-hidden="true">$</span>
+            <input
+              id="presupuesto"
+              name="presupuesto"
+              class="input"
+              inputmode="numeric"
+              placeholder="500"
+              maxlength="12"
+              autocomplete="off"
+              defaultValue={data.grupo.presupuesto ?? ''}
+            />
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-contorno btn-bloque" type="submit">
+        {detallesGuardados ? '¡Guardado!' : 'Guardar'}
+      </button>
+    </form>
+  </div>
+
   <!-- Participantes -->
   <div class="card">
     <h2>Participantes <span class="chip chip-azul">{data.miembros.length}</span></h2>
@@ -320,7 +376,7 @@
             name="nombre"
             class="input"
             placeholder="Navidad {ultimo ? new Date(ultimo.creado).getFullYear() + 1 : new Date().getFullYear()}"
-            value={data.grupo.proximoSorteo ?? ''}
+            defaultValue={data.grupo.proximoSorteo ?? ''}
             required
             autocomplete="off"
           />
@@ -383,7 +439,7 @@
             <h3>Empezar otro intercambio</h3>
             <p class="tenue">
               Para el siguiente, por ejemplo el del próximo año. "{ultimo.nombre}" queda en el historial y
-              nadie repetirá a quien le tocó ahí.
+              nadie repetirá a quien le tocó ahí. Recuerda actualizar la fecha y el presupuesto.
             </p>
             {@render formSorteo()}
           </div>
@@ -555,6 +611,33 @@
   .pista {
     margin: 12px 0 0;
     font-size: 14px;
+  }
+  .detalles-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .con-signo {
+    position: relative;
+  }
+  .con-signo span {
+    position: absolute;
+    left: 16px;
+    top: 8px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: var(--dn-gris);
+    pointer-events: none;
+  }
+  .con-signo .input {
+    padding-left: 32px;
+  }
+  @media (max-width: 520px) {
+    .detalles-form {
+      grid-template-columns: 1fr;
+    }
   }
   .falta {
     margin: 10px 0 0;

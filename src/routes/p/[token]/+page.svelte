@@ -3,7 +3,9 @@
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
   import Regalo from '$lib/Regalo.svelte';
+  import { onMount } from 'svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
+  import { cuentaRegresiva, formatearFecha, formatearPresupuesto } from '$lib/detalles';
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -13,6 +15,12 @@
   let revelado = $state(!!data.asignacion?.visto);
   // Solo hay animación y confeti cuando lo destapa en esta visita.
   let recienAbierto = $state(false);
+
+  // La cuenta regresiva usa la fecha de quien abre la página, así que solo se calcula en el
+  // navegador (el servidor puede estar en otra zona horaria).
+  let hoy = $state<Date | null>(null);
+  onMount(() => (hoy = new Date()));
+  const cuenta = $derived(hoy && data.grupo.fecha ? cuentaRegresiva(data.grupo.fecha, hoy) : null);
 
   const CONFETI = ['#e7131a', '#fac93d', '#287cfb', '#601aba', '#138a4f'];
   const piezas = Array.from({ length: 18 }, (_, i) => ({
@@ -32,6 +40,41 @@
   <span class="etiqueta">{data.grupo.nombre}</span>
   <h1>Hola, {data.yo.nombre}</h1>
   <p class="sub">Este es tu link personal para el intercambio. No lo compartas.</p>
+
+  {#if data.grupo.fecha || data.grupo.presupuesto}
+    <div class="evento">
+      {#if data.grupo.fecha}
+        <div class="dato">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M3 10h18M8 3v4M16 3v4" />
+            </svg>
+          </span>
+          <div>
+            <span class="dato-etiqueta">Fecha del intercambio</span>
+            <strong>{formatearFecha(data.grupo.fecha)}</strong>
+            {#if cuenta}<span class="dato-extra">{cuenta}</span>{/if}
+          </div>
+        </div>
+      {/if}
+      {#if data.grupo.presupuesto}
+        <div class="dato">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+              <circle cx="7.5" cy="7.5" r="1.5" />
+            </svg>
+          </span>
+          <div>
+            <span class="dato-etiqueta">Presupuesto</span>
+            <strong>{formatearPresupuesto(data.grupo.presupuesto)}</strong>
+            <span class="dato-extra tenue">por regalo</span>
+          </div>
+        </div>
+      {/if}
+    </div>
+  {/if}
 
   {#if !data.sorteo}
     <div class="card centro">
@@ -160,6 +203,57 @@
 </div>
 
 <style>
+  .evento {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: -8px 0 28px;
+  }
+  .dato {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 2px solid #d6e6ff;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .icono {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #e6f0ff;
+    color: var(--dn-azul);
+  }
+  .dato strong {
+    display: block;
+    font: 700 16px/22px var(--font-headings);
+    color: var(--dn-texto);
+  }
+  .dato-etiqueta {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--dn-azul-link);
+  }
+  .dato-extra {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--dn-rojo);
+  }
+  .dato-extra.tenue {
+    font-weight: 400;
+    color: var(--dn-gris);
+  }
+
   .centro {
     text-align: center;
     display: flex;

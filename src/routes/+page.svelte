@@ -8,7 +8,8 @@
   const beneficios = [
     'Cada quien recibe su propio link: sin cuentas ni contraseñas.',
     'Exclusiones para que no te toque tu pareja, tu roomie o quien tú decidas.',
-    'Nadie repite a quien le tocó la vez pasada.'
+    'Nadie repite a quien le tocó la vez pasada.',
+    'Fecha, presupuesto y lista de deseos a la vista de cada quien.'
   ];
 </script>
 

@@ -60,7 +60,7 @@ export const load: PageServerLoad = ({ params, locals }) => {
 
 	return {
 		yo: { nombre: yo.nombre },
-		grupo: { nombre: grupo.nombre },
+		grupo: { nombre: grupo.nombre, fecha: grupo.fecha, presupuesto: grupo.presupuesto },
 		sorteo: sorteo ? { nombre: sorteo.nombre } : null,
 		companeros,
 		asignacion,

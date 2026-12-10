@@ -5,6 +5,7 @@ import { asignaciones, deseos, exclusiones, grupos, miembros, sorteos } from '$l
 import { normalizarToken, nuevoToken } from '$lib/server/tokens';
 import { marcarActividad } from '$lib/server/actividad';
 import { sortear } from '$lib/server/sorteo';
+import { fechaValida } from '$lib/detalles';
 import type { Actions, PageServerLoad } from './$types';
 
 function cargarGrupo(adminToken: string, locals: App.Locals) {
@@ -208,6 +209,33 @@ export const actions: Actions = {
 		if (!nombre) return fail(400, { error: 'Escribe el nombre del sorteo.' });
 		db.update(grupos).set({ proximoSorteo: nombre }).where(eq(grupos.id, grupo.id)).run();
 		return { ok: true, nombreGuardado: true };
+	},
+
+	// Fecha y presupuesto del intercambio. Los dos son opcionales: vacío = quitarlo.
+	guardarDetalles: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals);
+		const form = await request.formData();
+		const fechaTxt = String(form.get('fecha') ?? '').trim();
+		// "$1,500" o "1500.00" → 1500 (se ignoran los centavos)
+		const presupuestoTxt = String(form.get('presupuesto') ?? '').trim().replace(/[.,]\d{1,2}$/, '');
+		const digitos = presupuestoTxt.replace(/[^\d]/g, '');
+
+		if (fechaTxt && !fechaValida(fechaTxt)) {
+			return fail(400, { errorDetalles: 'Esa fecha no es válida.' });
+		}
+		if (presupuestoTxt && (!digitos || /[^\d$,.\s]/.test(presupuestoTxt))) {
+			return fail(400, { errorDetalles: 'Escribe el presupuesto solo con números, por ejemplo 500.' });
+		}
+		const presupuesto = digitos ? Number(digitos) : null;
+		if (presupuesto !== null && (presupuesto < 1 || presupuesto > 10_000_000)) {
+			return fail(400, { errorDetalles: 'Ese presupuesto no parece correcto.' });
+		}
+
+		db.update(grupos)
+			.set({ fecha: fechaTxt || null, presupuesto })
+			.where(eq(grupos.id, grupo.id))
+			.run();
+		return { ok: true, detallesGuardados: true };
 	},
 
 	borrarSorteo: async ({ params, request, locals }) => {

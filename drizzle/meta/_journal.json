@@ -29,6 +29,13 @@
       "when": 1796939815964,
       "tag": "0003_chemical_wasp",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796942535427,
+      "tag": "0004_fat_fantastic_four",
+      "breakpoints": true
     }
   ]
 }
