@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
   import { onMount } from 'svelte';
+  import Calendario from '$lib/Calendario.svelte';
   import Confirmar from '$lib/Confirmar.svelte';
   import Regalo from '$lib/Regalo.svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
@@ -225,7 +226,7 @@
       <div class="detalles-form">
         <div class="campo">
           <label for="fecha">Fecha del intercambio</label>
-          <input id="fecha" name="fecha" type="date" class="input" defaultValue={data.grupo.fecha ?? ''} />
+          <Calendario id="fecha" name="fecha" valor={data.grupo.fecha} />
         </div>
         <div class="campo">
           <label for="presupuesto">Presupuesto por regalo</label>
