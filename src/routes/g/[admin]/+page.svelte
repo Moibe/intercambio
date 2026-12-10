@@ -13,6 +13,15 @@
   const ultimo = $derived(data.sorteos[0] ?? null);
   const vistoDe = (id: number) => data.vistos.find((v) => v.daId === id)?.visto ?? null;
 
+  // Estado del último sorteo, siempre a la vista (sale de la base, no de la respuesta del
+  // botón, así que sigue ahí al recargar).
+  const yaVieron = $derived(data.vistos.filter((v) => v.visto).length);
+  // Quien no tiene asignación en el sorteo vigente: lo agregaron después, o le tocaba
+  // regalarle a alguien que ya se quitó del grupo.
+  const sinAsignacion = $derived(
+    ultimo ? data.miembros.filter((m) => !data.vistos.some((v) => v.daId === m.id)) : []
+  );
+
   let nombreGuardado = $state(false);
   let copiado = $state<string | null>(null);
   async function copiar(texto: string, clave: string) {
@@ -114,12 +123,33 @@
   {#if form?.error}
     <div class="aviso aviso-error">{form.error}</div>
   {/if}
-  {#if form?.sorteado}
-    <div class="aviso {form.sinRepetir ? 'aviso-ok' : 'aviso-info'}">
-      {form.sinRepetir
-        ? '¡Sorteo hecho! Nadie repite a quien le tocó la vez pasada. Ahora manda a cada quien su link.'
-        : 'Sorteo hecho, pero con estas exclusiones no fue posible evitar que alguien repita a quien le tocó la vez pasada.'}
-    </div>
+  {#if ultimo}
+    {#if sinAsignacion.length > 0}
+      <div class="aviso aviso-error estado-sorteo">
+        <strong>El sorteo "{ultimo.nombre}" quedó incompleto.</strong>
+        {sinAsignacion.map((m) => m.nombre).join(', ')}
+        {sinAsignacion.length === 1 ? 'no tiene' : 'no tienen'} a quién regalarle porque cambió la lista de
+        participantes después de sortear. Vuelve a sortear para que a todos les toque alguien.
+      </div>
+    {:else}
+      <div class="aviso aviso-ok estado-sorteo">
+        <strong>
+          {form?.sorteado ? '¡Sorteo hecho!' : 'Sorteo realizado:'}
+          "{ultimo.nombre}", el {fecha(ultimo.creado)}.
+        </strong>
+        {#if yaVieron === data.vistos.length}
+          Todos ya vieron a quién le regalan.
+        {:else}
+          {yaVieron} de {data.vistos.length} ya {yaVieron === 1 ? 'vio a quién le regala' : 'vieron a quién le regalan'}.
+          Manda a cada quien su link.
+        {/if}
+        {#if !ultimo.sinRepetir}
+          <span class="repeticion">
+            Con estas exclusiones no fue posible evitar que alguien repita a quien le tocó la vez pasada.
+          </span>
+        {/if}
+      </div>
+    {/if}
   {/if}
 
   <!-- Participantes -->
@@ -379,6 +409,13 @@
   /* Misma especificidad que .card > .tenue y va después: gana su margen. */
   .card > .nota {
     margin: 14px 0 0;
+  }
+  .estado-sorteo strong {
+    font-weight: 700;
+  }
+  .repeticion {
+    display: block;
+    margin-top: 4px;
   }
   .falta {
     margin: 10px 0 0;
