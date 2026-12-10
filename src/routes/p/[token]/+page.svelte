@@ -5,7 +5,9 @@
   import Regalo from '$lib/Regalo.svelte';
   import { onMount } from 'svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
+  import { SvelteSet } from 'svelte/reactivity';
   import { cuentaRegresiva, formatearFecha, formatearPresupuesto } from '$lib/detalles';
+  import { esAmazon } from '$lib/enlaces';
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -22,6 +24,11 @@
   onMount(() => (hoy = new Date()));
   const cuenta = $derived(hoy && data.grupo.fecha ? cuentaRegresiva(data.grupo.fecha, hoy) : null);
 
+  // Links de Amazon a los que ya se les dio clic: debajo sale un aviso, porque si la persona no
+  // tiene sesión, Amazon (sobre todo su app) pide iniciarla y después la deja en la página
+  // principal en vez del producto.
+  const clicAmazon = new SvelteSet<number>();
+
   const CONFETI = ['#e7131a', '#fac93d', '#287cfb', '#601aba', '#138a4f'];
   const piezas = Array.from({ length: 18 }, (_, i) => ({
     x: Math.round(Math.cos((i / 18) * Math.PI * 2) * (90 + (i % 3) * 30)),
@@ -35,6 +42,25 @@
 <svelte:head>
   <title>{data.grupo.nombre} · {data.yo.nombre}</title>
 </svelte:head>
+
+{#snippet verLink(d: { id: number; url: string | null })}
+  {#if d.url}
+    {@const amazon = esAmazon(d.url)}
+    <a
+      href={d.url}
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      onclick={() => amazon && clicAmazon.add(d.id)}
+      onauxclick={() => amazon && clicAmazon.add(d.id)}>Ver link</a
+    >
+    {#if clicAmazon.has(d.id)}
+      <small class="nota-amazon" transition:fly={{ y: -4, duration: 160 }}>
+        ¿Amazon te pidió iniciar sesión y te dejó en la página principal? Vuelve a dar clic en
+        "Ver link" y ahora sí abrirá el producto.
+      </small>
+    {/if}
+  {/if}
+{/snippet}
 
 <div class="pagina">
   <span class="etiqueta">{data.grupo.nombre}</span>
@@ -145,7 +171,7 @@
             <li>
               <span class="deseo">
                 {d.texto}
-                {#if d.url}<a href={d.url} target="_blank" rel="noopener noreferrer nofollow">Ver link</a>{/if}
+                {@render verLink(d)}
               </span>
             </li>
           {/each}
@@ -177,7 +203,7 @@
           <li>
             <span class="deseo">
               {d.texto}
-              {#if d.url}<a href={d.url} target="_blank" rel="noopener noreferrer nofollow">Ver link</a>{/if}
+              {@render verLink(d)}
             </span>
             <form method="POST" action="?/quitarDeseo" use:enhance>
               <input type="hidden" name="id" value={d.id} />
@@ -362,6 +388,17 @@
     font-weight: 700;
     color: var(--dn-azul-link);
     white-space: nowrap;
+  }
+  .nota-amazon {
+    display: block;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--dn-amarillo);
+    border-radius: 4px;
+    background: #fff8e1;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--dn-texto);
   }
   @media (max-width: 560px) {
     .deseo-form {

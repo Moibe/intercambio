@@ -4,6 +4,7 @@ import { db } from '$lib/server/db';
 import { asignaciones, deseos, grupos, miembros, sorteos } from '$lib/server/db/schema';
 import { normalizarToken } from '$lib/server/tokens';
 import { marcarActividad } from '$lib/server/actividad';
+import { limpiarEnlace } from '$lib/enlaces';
 import type { Actions, PageServerLoad } from './$types';
 
 const MAX_DESEOS = 20;
@@ -14,7 +15,9 @@ const deseosDe = (miembroId: number) =>
 		.from(deseos)
 		.where(eq(deseos.miembroId, miembroId))
 		.orderBy(asc(deseos.id))
-		.all();
+		.all()
+		// También limpia los links que se guardaron antes de que existiera la limpieza.
+		.map((d) => ({ ...d, url: d.url ? limpiarEnlace(d.url) : null }));
 
 function cargar(token: string, locals: App.Locals) {
 	if (locals.bloqueado) error(429, 'Hubo demasiados intentos con links que no existen desde tu conexión. Espera una hora y vuelve a abrir tu link.');
@@ -99,6 +102,7 @@ export const actions: Actions = {
 			} catch {
 				return fail(400, { errorDeseo: 'Ese link no parece válido. Revísalo o déjalo vacío.' });
 			}
+			url = limpiarEnlace(url);
 		}
 		if (deseosDe(yo.id).length >= MAX_DESEOS) {
 			return fail(400, {
