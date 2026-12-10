@@ -1,5 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
+  import { invalidateAll } from '$app/navigation';
+  import { onMount } from 'svelte';
   import Confirmar from '$lib/Confirmar.svelte';
   import Regalo from '$lib/Regalo.svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
@@ -22,6 +24,20 @@
   const sinAsignacion = $derived(
     ultimo ? data.miembros.filter((m) => !data.vistos.some((v) => v.daId === m.id)) : []
   );
+
+  // Casi en tiempo real: cada pocos segundos vuelve a pedir los datos (quién ya abrió su
+  // resultado, deseos, etc.) mientras la pestaña esté a la vista, y al volver a ella.
+  onMount(() => {
+    const refrescar = () => {
+      if (document.visibilityState === 'visible') invalidateAll();
+    };
+    const cada = setInterval(refrescar, 7000);
+    document.addEventListener('visibilitychange', refrescar);
+    return () => {
+      clearInterval(cada);
+      document.removeEventListener('visibilitychange', refrescar);
+    };
+  });
 
   let nombreGuardado = $state(false);
   // null = lo decide si ya hay un nombre guardado para el siguiente intercambio;
