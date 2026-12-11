@@ -29,6 +29,9 @@ export const load: PageServerLoad = ({ locals }) => {
 			sorteos: lista.reduce((n, g) => n + g.sorteos, 0),
 			vistos: lista.reduce((n, g) => n + (g.ultimoSorteo?.vistos ?? 0), 0),
 			porVer: lista.reduce((n, g) => n + (g.ultimoSorteo ? g.ultimoSorteo.total - g.ultimoSorteo.vistos : 0), 0),
+			deseos: lista.reduce((n, g) => n + g.deseos, 0),
+			preguntas: lista.reduce((n, g) => n + g.preguntas, 0),
+			respondidas: lista.reduce((n, g) => n + g.respondidas, 0),
 			nuevosSemana: lista.filter((g) => Date.now() - g.creado.getTime() < 7 * 24 * 60 * 60_000).length
 		},
 		bloqueos: bloqueos(),

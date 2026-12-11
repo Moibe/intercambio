@@ -131,6 +131,10 @@
       <div class="total"><strong>{data.totales.vistos}</strong><span>resultados vistos</span></div>
       <div class="total"><strong>{data.totales.porVer}</strong><span>por ver</span></div>
       <div class="total"><strong>{data.totales.nuevosSemana}</strong><span>nuevos esta semana</span></div>
+      <div class="total"><strong>{data.totales.deseos}</strong><span>deseos anotados</span></div>
+      <div class="total">
+        <strong>{data.totales.preguntas}</strong><span>preguntas · {plural(data.totales.respondidas, 'respondida', 'respondidas')}</span>
+      </div>
     </div>
 
     <div class="card">
@@ -175,6 +179,8 @@
                   {#if g.ultimoSorteo}
                     · último: <em>{g.ultimoSorteo.nombre}</em>, {g.ultimoSorteo.vistos}/{g.ultimoSorteo.total} lo vieron
                   {/if}
+                  {#if g.deseos}· {plural(g.deseos, 'deseo', 'deseos')}{/if}
+                  {#if g.preguntas}· {plural(g.preguntas, 'pregunta', 'preguntas')} ({plural(g.respondidas, 'respondida', 'respondidas')}){/if}
                 </p>
                 <p class="datos tenue">Creado el {fecha(g.creado)} · actividad {hace(g.actividad)}</p>
               </div>
@@ -262,7 +268,7 @@
 
   .totales {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
     margin-bottom: 28px;
   }
@@ -351,7 +357,7 @@
 
   @media (max-width: 860px) {
     .totales {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
     }
   }
   @media (max-width: 520px) {

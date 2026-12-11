@@ -1,8 +1,9 @@
 import { db } from '$lib/server/db';
-import { asignaciones, exclusiones, grupos, miembros, sorteos } from '$lib/server/db/schema';
+import { asignaciones, deseos, exclusiones, grupos, miembros, preguntas, sorteos } from '$lib/server/db/schema';
 
 // Vista de todos los grupos para el superadmin. Por privacidad NO incluye quién le regala a
-// quién: solo conteos, fechas y cuántos ya vieron su resultado.
+// quién ni el texto de deseos, preguntas o respuestas: solo conteos, fechas y cuántos ya
+// vieron su resultado.
 
 export const DIAS_ABANDONO = 30;
 const DIA = 24 * 60 * 60_000;
@@ -19,6 +20,9 @@ export type ResumenGrupo = {
 	exclusiones: number;
 	sorteos: number;
 	ultimoSorteo: { nombre: string; creado: Date; vistos: number; total: number } | null;
+	deseos: number;
+	preguntas: number;
+	respondidas: number;
 	estado: Estado;
 };
 
@@ -28,12 +32,21 @@ const masReciente = (...fechas: (Date | null | undefined)[]): Date =>
 export function resumenGrupos(ahora = new Date()): ResumenGrupo[] {
 	// Todo en memoria: con cientos o miles de grupos sigue siendo instantáneo en SQLite.
 	const gs = db.select().from(grupos).all();
-	const ms = db.select({ grupoId: miembros.grupoId, creado: miembros.creado }).from(miembros).all();
+	const ms = db
+		.select({ id: miembros.id, grupoId: miembros.grupoId, creado: miembros.creado })
+		.from(miembros)
+		.all();
 	const ex = db.select({ grupoId: exclusiones.grupoId }).from(exclusiones).all();
 	const ss = db.select().from(sorteos).all();
 	const as = db
-		.select({ sorteoId: asignaciones.sorteoId, visto: asignaciones.visto })
+		.select({ id: asignaciones.id, sorteoId: asignaciones.sorteoId, visto: asignaciones.visto })
 		.from(asignaciones)
+		.all();
+
+	const ds = db.select({ miembroId: deseos.miembroId }).from(deseos).all();
+	const ps = db
+		.select({ asignacionId: preguntas.asignacionId, respuesta: preguntas.respuesta })
+		.from(preguntas)
 		.all();
 
 	const porGrupo = <T extends { grupoId: number }>(filas: T[]) => {
@@ -46,6 +59,25 @@ export function resumenGrupos(ahora = new Date()): ResumenGrupo[] {
 	const ssG = porGrupo(ss);
 	const asS = new Map<number, { visto: Date | null }[]>();
 	for (const a of as) asS.set(a.sorteoId, [...(asS.get(a.sorteoId) ?? []), a]);
+
+	// Deseos y preguntas por grupo (miembro → grupo; asignación → sorteo → grupo)
+	const grupoDeMiembro = new Map(ms.map((m) => [m.id, m.grupoId]));
+	const grupoDeSorteo = new Map(ss.map((x) => [x.id, x.grupoId]));
+	const grupoDeAsignacion = new Map(as.map((a) => [a.id, grupoDeSorteo.get(a.sorteoId)]));
+	const deseosG = new Map<number, number>();
+	for (const d of ds) {
+		const g = grupoDeMiembro.get(d.miembroId);
+		if (g !== undefined) deseosG.set(g, (deseosG.get(g) ?? 0) + 1);
+	}
+	const preguntasG = new Map<number, { total: number; respondidas: number }>();
+	for (const p of ps) {
+		const g = grupoDeAsignacion.get(p.asignacionId);
+		if (g === undefined) continue;
+		const c = preguntasG.get(g) ?? { total: 0, respondidas: 0 };
+		c.total++;
+		if (p.respuesta) c.respondidas++;
+		preguntasG.set(g, c);
+	}
 
 	return gs
 		.map((g) => {
@@ -81,6 +113,9 @@ export function resumenGrupos(ahora = new Date()): ResumenGrupo[] {
 				ultimoSorteo: ultimo
 					? { nombre: ultimo.nombre, creado: ultimo.creado, vistos, total: asigUltimo.length }
 					: null,
+				deseos: deseosG.get(g.id) ?? 0,
+				preguntas: preguntasG.get(g.id)?.total ?? 0,
+				respondidas: preguntasG.get(g.id)?.respondidas ?? 0,
 				estado
 			};
 		})
