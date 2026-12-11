@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { asignaciones, deseos, grupos, miembros, sorteos } from '$lib/server/db/schema';
+import { asignaciones, deseos, grupos, miembros, preguntas, sorteos } from '$lib/server/db/schema';
 import { normalizarToken } from '$lib/server/tokens';
 import { marcarActividad } from '$lib/server/actividad';
 import { limpiarEnlace } from '$lib/enlaces';
@@ -18,6 +18,29 @@ const deseosDe = (miembroId: number) =>
 		.all()
 		// También limpia los links que se guardaron antes de que existiera la limpieza.
 		.map((d) => ({ ...d, url: d.url ? limpiarEnlace(d.url) : null }));
+
+const MAX_PREGUNTAS = 10;
+
+const preguntasDe = (asignacionId: number) =>
+	db
+		.select({ id: preguntas.id, texto: preguntas.texto, respuesta: preguntas.respuesta })
+		.from(preguntas)
+		.where(eq(preguntas.asignacionId, asignacionId))
+		.orderBy(asc(preguntas.id))
+		.all();
+
+// Mi asignación en el sorteo vigente, como quien regala (da) o como quien recibe.
+const miAsignacion = (sorteoId: number, yoId: number, papel: 'da' | 'recibe') =>
+	db
+		.select()
+		.from(asignaciones)
+		.where(
+			and(
+				eq(asignaciones.sorteoId, sorteoId),
+				eq(papel === 'da' ? asignaciones.daId : asignaciones.recibeId, yoId)
+			)
+		)
+		.get();
 
 function cargar(token: string, locals: App.Locals) {
 	if (locals.bloqueado) error(429, 'Hubo demasiados intentos con links que no existen desde tu conexión. Espera una hora y vuelve a abrir tu link.');
@@ -48,17 +71,22 @@ export const load: PageServerLoad = ({ params, locals }) => {
 	let asignacion: { recibe: string; visto: Date | null } | null = null;
 	// Deseos de quien me tocó: solo viajan al navegador cuando ya destapé mi resultado.
 	let deseosDeQuienMeToco: ReturnType<typeof deseosDe> = [];
+	// Las que yo le hice a quien me tocó (solo después de destapar) y las que me hizo quien me
+	// regala. De estas últimas nunca viaja nada que diga quién las hizo.
+	let misPreguntas: ReturnType<typeof preguntasDe> = [];
+	let preguntasParaMi: ReturnType<typeof preguntasDe> = [];
 	if (sorteo) {
-		const a = db
-			.select({ recibeId: asignaciones.recibeId, visto: asignaciones.visto })
-			.from(asignaciones)
-			.where(and(eq(asignaciones.sorteoId, sorteo.id), eq(asignaciones.daId, yo.id)))
-			.get();
+		const a = miAsignacion(sorteo.id, yo.id, 'da');
 		if (a) {
 			const r = db.select({ nombre: miembros.nombre }).from(miembros).where(eq(miembros.id, a.recibeId)).get();
 			asignacion = { recibe: r?.nombre ?? '?', visto: a.visto };
-			if (a.visto) deseosDeQuienMeToco = deseosDe(a.recibeId);
+			if (a.visto) {
+				deseosDeQuienMeToco = deseosDe(a.recibeId);
+				misPreguntas = preguntasDe(a.id);
+			}
 		}
+		const b = miAsignacion(sorteo.id, yo.id, 'recibe');
+		if (b) preguntasParaMi = preguntasDe(b.id);
 	}
 
 	return {
@@ -69,7 +97,10 @@ export const load: PageServerLoad = ({ params, locals }) => {
 		asignacion,
 		misDeseos: deseosDe(yo.id),
 		deseosDeQuienMeToco,
-		maxDeseos: MAX_DESEOS
+		maxDeseos: MAX_DESEOS,
+		misPreguntas,
+		preguntasParaMi,
+		maxPreguntas: MAX_PREGUNTAS
 	};
 };
 
@@ -118,5 +149,53 @@ export const actions: Actions = {
 		const id = Number((await request.formData()).get('id'));
 		db.delete(deseos).where(and(eq(deseos.id, id), eq(deseos.miembroId, yo.id))).run();
 		return { ok: true };
+	},
+
+	// Le pregunto algo a quien me tocó. Solo después de destapar (antes no sé a quién).
+	preguntar: async ({ params, request, locals }) => {
+		const { yo, sorteo } = cargar(params.token, locals);
+		const a = sorteo ? miAsignacion(sorteo.id, yo.id, 'da') : undefined;
+		if (!a?.visto) return fail(400, { errorPregunta: 'Primero destapa a quién le regalas.' });
+		const texto = String((await request.formData()).get('texto') ?? '').trim().slice(0, 200);
+		if (!texto) return fail(400, { errorPregunta: 'Escribe tu pregunta.' });
+		if (preguntasDe(a.id).length >= MAX_PREGUNTAS) {
+			return fail(400, {
+				errorPregunta: `Ya hiciste ${MAX_PREGUNTAS} preguntas. Quita alguna para hacer otra.`
+			});
+		}
+		db.insert(preguntas).values({ asignacionId: a.id, texto }).run();
+		return { ok: true };
+	},
+
+	// Quitar una pregunta que yo hice.
+	quitarPregunta: async ({ params, request, locals }) => {
+		const { yo, sorteo } = cargar(params.token, locals);
+		const a = sorteo ? miAsignacion(sorteo.id, yo.id, 'da') : undefined;
+		const id = Number((await request.formData()).get('id'));
+		if (a) db.delete(preguntas).where(and(eq(preguntas.id, id), eq(preguntas.asignacionId, a.id))).run();
+		return { ok: true };
+	},
+
+	// Responder (o cambiar la respuesta de) una pregunta que me hizo quien me regala.
+	// Vacío = borra la respuesta.
+	responder: async ({ params, request, locals }) => {
+		const { yo, sorteo } = cargar(params.token, locals);
+		const b = sorteo ? miAsignacion(sorteo.id, yo.id, 'recibe') : undefined;
+		const form = await request.formData();
+		const id = Number(form.get('id'));
+		const respuesta = String(form.get('respuesta') ?? '').trim().slice(0, 300) || null;
+		if (!b) return fail(400, { errorRespuesta: 'Esa pregunta ya no existe.', preguntaId: id });
+		const r = db
+			.update(preguntas)
+			.set({ respuesta })
+			.where(and(eq(preguntas.id, id), eq(preguntas.asignacionId, b.id)))
+			.run();
+		if (r.changes === 0) {
+			return fail(400, {
+				errorRespuesta: 'Esa pregunta ya no existe (quizá se volvió a sortear).',
+				preguntaId: id
+			});
+		}
+		return { ok: true, respondida: id };
 	}
 };

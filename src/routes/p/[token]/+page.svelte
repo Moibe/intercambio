@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
+  import { invalidateAll } from '$app/navigation';
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
   import Regalo from '$lib/Regalo.svelte';
@@ -28,6 +29,43 @@
   // tiene sesión, Amazon (sobre todo su app) pide iniciarla y después la deja en la página
   // principal en vez del producto.
   const clicAmazon = new SvelteSet<number>();
+
+  // Preguntas anónimas
+  const SUGERENCIAS = [
+    '¿Qué talla de ropa eres?',
+    '¿Qué colores te gustan?',
+    '¿Qué te gusta hacer en tu tiempo libre?',
+    '¿Hay algo que definitivamente no quieras?'
+  ];
+  let nuevaPregunta = $state('');
+  // Las sugerencias que ya preguntó ya no se ofrecen
+  const sugerencias = $derived(SUGERENCIAS.filter((s) => !data.misPreguntas.some((p) => p.texto === s)));
+  const sinResponder = $derived(data.preguntasParaMi.filter((p) => !p.respuesta).length);
+  let respondida = $state<number | null>(null);
+
+  // Se refresca sola cada pocos segundos mientras está a la vista, para que lleguen las
+  // preguntas y respuestas nuevas sin recargar. Los campos usan defaultValue o bind, así que
+  // no se pisa lo que se está escribiendo.
+  let destapando = false;
+  onMount(() => {
+    const refrescar = () => {
+      if (document.visibilityState === 'visible' && !destapando) invalidateAll();
+    };
+    const cada = setInterval(refrescar, 15000);
+    document.addEventListener('visibilitychange', refrescar);
+    return () => {
+      clearInterval(cada);
+      document.removeEventListener('visibilitychange', refrescar);
+    };
+  });
+  // Si el organizador volvió a sortear mientras la página estaba abierta, la asignación nueva
+  // llega sin destapar: se vuelve a mostrar el regalo cerrado.
+  $effect(() => {
+    if (data.asignacion && !data.asignacion.visto && !destapando) {
+      revelado = false;
+      recienAbierto = false;
+    }
+  });
 
   const CONFETI = ['#e7131a', '#fac93d', '#287cfb', '#601aba', '#138a4f'];
   const piezas = Array.from({ length: 18 }, (_, i) => ({
@@ -146,14 +184,71 @@
           method="POST"
           action="?/ver"
           use:enhance={() => {
+            destapando = true;
             recienAbierto = true;
             revelado = true;
-            return async ({ update }) => update({ reset: false });
+            return async ({ update }) => {
+              await update({ reset: false });
+              destapando = false;
+            };
           }}
         >
           <button class="btn btn-primario btn-bloque btn-seguir" type="submit">Ver a quién le regalo</button>
         </form>
       {/if}
+    </div>
+  {/if}
+
+  <!-- Preguntas que me hizo quien me regala (sin saber quién es) -->
+  {#if data.preguntasParaMi.length > 0}
+    <div class="card card-preguntas">
+      <h2>
+        Preguntas de quien te regala
+        {#if sinResponder > 0}<span class="chip chip-aviso">{sinResponder} sin responder</span>{/if}
+      </h2>
+      <p class="tenue">
+        Quien te regala quiere atinarle. No sabrás quién es, y tus respuestas solo las verá esa
+        persona.
+      </p>
+      <ul class="lista preguntas">
+        {#each data.preguntasParaMi as p (p.id)}
+          <li>
+            <div class="pregunta">
+              <p class="pregunta-texto">{p.texto}</p>
+              {#if form?.errorRespuesta && form.preguntaId === p.id}
+                <div class="aviso aviso-error">{form.errorRespuesta}</div>
+              {/if}
+              <form
+                method="POST"
+                action="?/responder"
+                class="respuesta-form"
+                use:enhance={() =>
+                  async ({ result, update }) => {
+                    await update({ reset: false });
+                    if (result.type === 'success') {
+                      respondida = p.id;
+                      setTimeout(() => respondida === p.id && (respondida = null), 1800);
+                    }
+                  }}
+              >
+                <input type="hidden" name="id" value={p.id} />
+                <input
+                  name="respuesta"
+                  class="input"
+                  placeholder="Tu respuesta"
+                  maxlength="300"
+                  autocomplete="off"
+                  aria-label="Respuesta a: {p.texto}"
+                  defaultValue={p.respuesta ?? ''}
+                />
+                <button class="btn {p.respuesta ? 'btn-contorno' : ''}" type="submit">
+                  {respondida === p.id ? '¡Listo!' : p.respuesta ? 'Cambiar' : 'Responder'}
+                </button>
+              </form>
+            </div>
+          </li>
+        {/each}
+      </ul>
     </div>
   {/if}
 
@@ -173,6 +268,61 @@
                 {d.texto}
                 {@render verLink(d)}
               </span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  {/if}
+
+  <!-- Preguntas anónimas que le hago a quien me tocó -->
+  {#if revelado && data.asignacion?.visto}
+    <div class="card">
+      <h2>Pregúntale a {data.asignacion.recibe}</h2>
+      <p class="tenue">
+        ¿Tienes dudas para su regalo? Pregúntale aquí: {data.asignacion.recibe} no sabrá que eres tú.
+      </p>
+      {#if form?.errorPregunta}
+        <div class="aviso aviso-error">{form.errorPregunta}</div>
+      {/if}
+      {#if data.misPreguntas.length < data.maxPreguntas}
+        {#if sugerencias.length > 0}
+          <div class="sugerencias">
+            {#each sugerencias as s (s)}
+              <button type="button" class="sugerencia" onclick={() => (nuevaPregunta = s)}>{s}</button>
+            {/each}
+          </div>
+        {/if}
+        <form method="POST" action="?/preguntar" use:enhance class="pregunta-form">
+          <input
+            name="texto"
+            class="input"
+            placeholder="Escribe tu pregunta…"
+            maxlength="200"
+            required
+            autocomplete="off"
+            aria-label="Pregunta"
+            bind:value={nuevaPregunta}
+          />
+          <button class="btn" type="submit">Preguntar</button>
+        </form>
+      {/if}
+      {#if data.misPreguntas.length > 0}
+        <ul class="lista preguntas">
+          {#each data.misPreguntas as p (p.id)}
+            <li>
+              <div class="pregunta">
+                <p class="pregunta-texto">{p.texto}</p>
+                {#if p.respuesta}
+                  <p class="respuesta"><span>{data.asignacion.recibe}:</span> {p.respuesta}</p>
+                {:else}
+                  <p class="sin-respuesta">Aún no responde</p>
+                {/if}
+              </div>
+              <form method="POST" action="?/quitarPregunta" use:enhance>
+                <input type="hidden" name="id" value={p.id} />
+                <button class="btn-quitar" type="submit">Quitar</button>
+              </form>
             </li>
           {/each}
         </ul>
@@ -404,6 +554,82 @@
     .deseo-form {
       grid-template-columns: 1fr;
     }
+  }
+
+  /* Preguntas anónimas */
+  .card-preguntas {
+    background:
+      linear-gradient(#fffdf5, #fffdf5) padding-box,
+      linear-gradient(to bottom, rgba(250, 201, 61, 0.75), rgba(250, 201, 61, 0.15)) border-box;
+  }
+  .sugerencias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .sugerencia {
+    padding: 5px 12px;
+    border: 1px solid rgba(var(--dn-tema), 0.35);
+    border-radius: 999px;
+    background: #f3f7ff;
+    font: 13px var(--font-body);
+    color: var(--dn-azul-link);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .sugerencia:hover {
+    background: #e2ecff;
+  }
+  .pregunta-form,
+  .respuesta-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .respuesta-form {
+    margin: 8px 0 0;
+  }
+  .respuesta-form .btn {
+    min-width: 132px;
+  }
+  .pregunta-form .input,
+  .respuesta-form .input {
+    margin-top: 0;
+    min-width: 0;
+  }
+  .pregunta {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .pregunta-texto {
+    margin: 0;
+    font-weight: 600;
+  }
+  .pregunta-texto::before {
+    content: '❓';
+    margin-right: 6px;
+    font-size: 14px;
+  }
+  .respuesta {
+    position: relative;
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-radius: 4px 12px 12px 12px;
+    background: #e6f0ff;
+    color: var(--dn-texto);
+  }
+  .respuesta span {
+    font-weight: 700;
+    color: var(--dn-azul-link);
+  }
+  .sin-respuesta {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--dn-gris);
   }
 
   .companeros {

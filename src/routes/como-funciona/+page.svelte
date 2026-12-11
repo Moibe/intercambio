@@ -54,7 +54,8 @@
           <h3>Cada quien destapa su regalo</h3>
           <p>
             Al abrir su link, cada quien ve a quién le regala y su <strong>lista de deseos</strong>. Cada quien
-            anota la suya para ayudar a quien le regala. El organizador sabe quién ya lo abrió, pero no a
+            anota la suya para ayudar a quien le regala, y le puede hacer <strong>preguntas anónimas</strong>
+            a quien le tocó ("¿qué talla eres?") sin que sepa quién pregunta. El organizador sabe quién ya lo abrió, pero no a
             quién le tocó a nadie.
           </p>
         </div>

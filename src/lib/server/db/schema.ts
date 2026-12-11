@@ -100,6 +100,21 @@ export const deseos = sqliteTable('deseos', {
 		.$defaultFn(() => new Date())
 });
 
+// Preguntas anónimas: quien regala le pregunta algo a quien le tocó ("¿qué talla eres?"),
+// sin que sepa quién pregunta. Van amarradas a la asignación, así que si se vuelve a sortear
+// (o se borra el sorteo) desaparecen con ella: nunca le llegan a alguien que ya no le regala.
+export const preguntas = sqliteTable('preguntas', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	asignacionId: integer('asignacion_id')
+		.notNull()
+		.references(() => asignaciones.id, { onDelete: 'cascade' }),
+	texto: text('texto').notNull(),
+	respuesta: text('respuesta'),
+	creado: integer('creado', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
 export type Grupo = typeof grupos.$inferSelect;
 export type Miembro = typeof miembros.$inferSelect;
 export type Exclusion = typeof exclusiones.$inferSelect;
