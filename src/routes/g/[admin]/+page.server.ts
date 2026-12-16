@@ -102,7 +102,7 @@ export const actions: Actions = {
 		const grupo = cargarGrupo(params.admin, locals);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
 		if (!nombre) return fail(400, { error: locals.t.servidor.faltaNombre });
-		db.insert(miembros).values({ grupoId: grupo.id, nombre, token: nuevoToken() }).run();
+		db.insert(miembros).values({ grupoId: grupo.id, nombre, token: nuevoToken(grupo.idioma) }).run();
 		return { ok: true };
 	},
 
@@ -118,7 +118,7 @@ export const actions: Actions = {
 		const grupo = cargarGrupo(params.admin, locals);
 		const id = Number((await request.formData()).get('id'));
 		db.update(miembros)
-			.set({ token: nuevoToken() })
+			.set({ token: nuevoToken(grupo.idioma) })
 			.where(and(eq(miembros.id, id), eq(miembros.grupoId, grupo.id)))
 			.run();
 		return { ok: true };

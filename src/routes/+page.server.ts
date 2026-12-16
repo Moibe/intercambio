@@ -20,10 +20,10 @@ export const actions: Actions = {
 		if (!nombre) return fail(400, { error: t.servidor.faltaGrupo, nombre, organizador });
 		if (!organizador) return fail(400, { error: t.servidor.faltaTuNombre, nombre, organizador });
 
-		const adminToken = nuevoToken();
+		const adminToken = nuevoToken(idioma);
 		const moneda = monedaInicial(idioma, request.headers.get('accept-language'));
 		const g = db.insert(grupos).values({ nombre, adminToken, idioma, moneda }).returning().get();
-		db.insert(miembros).values({ grupoId: g.id, nombre: organizador, token: nuevoToken() }).run();
+		db.insert(miembros).values({ grupoId: g.id, nombre: organizador, token: nuevoToken(idioma) }).run();
 
 		// El panel no lleva el idioma en la dirección: que siga en el que venía.
 		guardarIdioma(event, idioma);
