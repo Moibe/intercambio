@@ -15,4 +15,4 @@ npm run db:migrate   # crea local.db (necesita .env, ver .env.example)
 npm run dev          # http://localhost:5000
 ```
 
-Deploy: push a `main` → GitHub Action → droplet (pm2 `intercambio`, nginx `intercambio.moibe.me`).
+Deploy: push a `main` → GitHub Action → droplet (pm2 `intercambio`, nginx `intercamb.io`; `intercambio.moibe.me` redirige ahí).
