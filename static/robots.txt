@@ -1,3 +1,5 @@
-# allow crawling everything by default
+# Los links personales y del organizador no salen en buscadores: mandan noindex (hooks.server.ts).
 User-agent: *
 Disallow:
+
+Sitemap: https://intercamb.io/sitemap.xml

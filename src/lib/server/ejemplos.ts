@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import type { Idioma } from '$lib/i18n/idiomas';
 
 // Ejemplos para los placeholders del formulario de inicio: en cada visita sale una
 // combinación distinta, por ejemplo "Intercambio de la Familia Ortiz" y "Lupita".
@@ -84,12 +85,52 @@ const TRABAJO_Y_AMIGOS = [
 
 const alAzar = <T>(lista: readonly T[]): T => lista[randomInt(lista.length)];
 
-export function ejemploAlAzar() {
+// Lo mismo para cada idioma, con apellidos, nombres y grupos comunes donde se habla.
+type Ejemplos = {
+	familia: (apellido: string) => string;
+	apellidos: string[];
+	nombres: string[];
+	otros: string[];
+};
+
+const EJEMPLOS: Record<Idioma, Ejemplos> = {
+	es: {
+		familia: (a) => `Intercambio de la Familia ${a}`,
+		apellidos: APELLIDOS,
+		nombres: NOMBRES,
+		otros: TRABAJO_Y_AMIGOS
+	},
+	en: {
+		familia: (a) => `${a} Family Secret Santa`,
+		apellidos: ['Smith', 'Johnson', 'Brown', 'Miller', 'Wilson', 'Taylor', 'Anderson', 'Murphy', 'Walker', 'Campbell'],
+		nombres: ['Emma', 'Olivia', 'Grace', 'Sophie', 'Megan', 'Hannah', 'Jack', 'Ben', 'Sam', 'Noah', 'Ethan', 'Luke'],
+		otros: ['Office Secret Santa', 'Sales Team Gift Exchange', 'College Friends Gift Exchange', 'Book Club Secret Santa', 'Neighbors Gift Exchange', 'Soccer Team Secret Santa']
+	},
+	fr: {
+		familia: (a) => `Noël de la famille ${a}`,
+		apellidos: ['Martin', 'Bernard', 'Dubois', 'Laurent', 'Moreau', 'Lefebvre', 'Girard', 'Fontaine', 'Rousseau', 'Tremblay'],
+		nombres: ['Camille', 'Léa', 'Chloé', 'Manon', 'Inès', 'Juliette', 'Lucas', 'Hugo', 'Louis', 'Théo', 'Antoine', 'Mathis'],
+		otros: ['Secret Santa du bureau', "Échange de l'équipe commerciale", 'Noël entre amis', 'Secret Santa du club de lecture', 'Échange des voisins', 'Cadeaux de la coloc']
+	},
+	pt: {
+		familia: (a) => `Amigo secreto da família ${a}`,
+		apellidos: ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Almeida', 'Ferreira', 'Ribeiro', 'Carvalho'],
+		nombres: ['Ana', 'Beatriz', 'Júlia', 'Larissa', 'Mariana', 'Letícia', 'João', 'Pedro', 'Lucas', 'Gabriel', 'Rafael', 'Thiago'],
+		otros: ['Amigo secreto do escritório', 'Amigo secreto do time de Vendas', 'Amigo secreto da faculdade', 'Amigo secreto da academia', 'Amigo secreto dos vizinhos', 'Amigo secreto do clube do livro']
+	},
+	de: {
+		familia: (a) => `Wichteln Familie ${a}`,
+		apellidos: ['Müller', 'Schmidt', 'Schneider', 'Fischer', 'Weber', 'Wagner', 'Becker', 'Hoffmann', 'Schulz', 'Koch'],
+		nombres: ['Anna', 'Lena', 'Marie', 'Laura', 'Julia', 'Sophie', 'Lukas', 'Jonas', 'Felix', 'Paul', 'Max', 'Tim'],
+		otros: ['Wichteln im Büro', 'Wichteln im Vertrieb', 'Wichteln mit der WG', 'Wichteln im Sportverein', 'Wichteln im Buchclub', 'Wichteln mit den Nachbarn']
+	}
+};
+
+export function ejemploAlAzar(idioma: Idioma) {
+	const e = EJEMPLOS[idioma];
 	return {
-		grupo:
-			randomInt(2) === 0
-				? `Intercambio de la Familia ${alAzar(APELLIDOS)}`
-				: alAzar(TRABAJO_Y_AMIGOS),
-		nombre: alAzar(NOMBRES)
+		// La mitad de las veces una familia; la otra mitad, trabajo o amigos.
+		grupo: randomInt(2) === 0 ? e.familia(alAzar(e.apellidos)) : alAzar(e.otros),
+		nombre: alAzar(e.nombres)
 	};
 }

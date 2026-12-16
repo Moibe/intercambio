@@ -9,11 +9,17 @@
   import '@fontsource/poppins/700.css';
   import '$lib/ui.css';
   import type { Snippet } from 'svelte';
+  import type { LayoutData } from './$types';
   import favicon from '$lib/assets/favicon.svg';
   import TopNav from '$lib/TopNav.svelte';
   import Temporada from '$lib/Temporada.svelte';
 
-  let { children }: { children: Snippet } = $props();
+  let { children, data }: { children: Snippet; data: LayoutData } = $props();
+
+  // El servidor ya lo pone en el HTML; esto es por si se cambia de idioma navegando.
+  $effect(() => {
+    document.documentElement.lang = data.idioma;
+  });
 </script>
 
 <svelte:head>
@@ -29,7 +35,7 @@
     {@render children()}
   </main>
   <footer>
-    <p>Intercambio de regalos · para la familia, el trabajo y los amigos</p>
+    <p>{data.t.pie}</p>
   </footer>
 </div>
 

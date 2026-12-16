@@ -43,9 +43,9 @@ const miAsignacion = (sorteoId: number, yoId: number, papel: 'da' | 'recibe') =>
 		.get();
 
 function cargar(token: string, locals: App.Locals) {
-	if (locals.bloqueado) error(429, 'Hubo demasiados intentos con links que no existen desde tu conexión. Espera una hora y vuelve a abrir tu link.');
+	if (locals.bloqueado) error(429, locals.t.error.bloqueado);
 	const yo = db.select().from(miembros).where(eq(miembros.token, normalizarToken(token))).get();
-	if (!yo) error(404, 'Ese link no existe o ya fue reemplazado. Pídele uno nuevo al organizador.');
+	if (!yo) error(404, locals.t.error.linkNoExiste);
 	const grupo = db.select().from(grupos).where(eq(grupos.id, yo.grupoId)).get()!;
 	if (!locals.esSuper) marcarActividad(grupo.id);
 	const sorteo = db
@@ -91,7 +91,7 @@ export const load: PageServerLoad = ({ params, locals }) => {
 
 	return {
 		yo: { nombre: yo.nombre },
-		grupo: { nombre: grupo.nombre, fecha: grupo.fecha, presupuesto: grupo.presupuesto },
+		grupo: { nombre: grupo.nombre, fecha: grupo.fecha, presupuesto: grupo.presupuesto, moneda: grupo.moneda },
 		sorteo: sorteo ? { nombre: sorteo.nombre } : null,
 		companeros,
 		asignacion,
@@ -123,7 +123,7 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const texto = String(form.get('texto') ?? '').trim().slice(0, 200);
 		let url: string | null = String(form.get('url') ?? '').trim().slice(0, 500) || null;
-		if (!texto) return fail(400, { errorDeseo: 'Escribe qué te gustaría.' });
+		if (!texto) return fail(400, { errorDeseo: locals.t.servidor.faltaDeseo });
 		if (url) {
 			// "tienda.com/cosa" también vale; solo se aceptan links http(s).
 			if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
@@ -131,13 +131,13 @@ export const actions: Actions = {
 				const u = new URL(url);
 				if (!['http:', 'https:'].includes(u.protocol) || !u.hostname.includes('.')) throw 0;
 			} catch {
-				return fail(400, { errorDeseo: 'Ese link no parece válido. Revísalo o déjalo vacío.' });
+				return fail(400, { errorDeseo: locals.t.servidor.linkInvalido });
 			}
 			url = limpiarEnlace(url);
 		}
 		if (deseosDe(yo.id).length >= MAX_DESEOS) {
 			return fail(400, {
-				errorDeseo: `Tu lista ya tiene ${MAX_DESEOS} deseos. Quita alguno para agregar otro.`
+				errorDeseo: locals.t.servidor.muchosDeseos(MAX_DESEOS)
 			});
 		}
 		db.insert(deseos).values({ miembroId: yo.id, texto, url }).run();
@@ -155,12 +155,12 @@ export const actions: Actions = {
 	preguntar: async ({ params, request, locals }) => {
 		const { yo, sorteo } = cargar(params.token, locals);
 		const a = sorteo ? miAsignacion(sorteo.id, yo.id, 'da') : undefined;
-		if (!a?.visto) return fail(400, { errorPregunta: 'Primero destapa a quién le regalas.' });
+		if (!a?.visto) return fail(400, { errorPregunta: locals.t.servidor.primeroDestapa });
 		const texto = String((await request.formData()).get('texto') ?? '').trim().slice(0, 200);
-		if (!texto) return fail(400, { errorPregunta: 'Escribe tu pregunta.' });
+		if (!texto) return fail(400, { errorPregunta: locals.t.servidor.faltaPregunta });
 		if (preguntasDe(a.id).length >= MAX_PREGUNTAS) {
 			return fail(400, {
-				errorPregunta: `Ya hiciste ${MAX_PREGUNTAS} preguntas. Quita alguna para hacer otra.`
+				errorPregunta: locals.t.servidor.muchasPreguntas(MAX_PREGUNTAS)
 			});
 		}
 		db.insert(preguntas).values({ asignacionId: a.id, texto }).run();
@@ -184,7 +184,7 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const id = Number(form.get('id'));
 		const respuesta = String(form.get('respuesta') ?? '').trim().slice(0, 300) || null;
-		if (!b) return fail(400, { errorRespuesta: 'Esa pregunta ya no existe.', preguntaId: id });
+		if (!b) return fail(400, { errorRespuesta: locals.t.servidor.preguntaNoExiste, preguntaId: id });
 		const r = db
 			.update(preguntas)
 			.set({ respuesta })
@@ -192,7 +192,7 @@ export const actions: Actions = {
 			.run();
 		if (r.changes === 0) {
 			return fail(400, {
-				errorRespuesta: 'Esa pregunta ya no existe (quizá se volvió a sortear).',
+				errorRespuesta: locals.t.servidor.preguntaNoExisteSorteo,
 				preguntaId: id
 			});
 		}

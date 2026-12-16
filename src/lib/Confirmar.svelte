@@ -1,12 +1,14 @@
 <script lang="ts">
+  import { textos } from '$lib/i18n/actual';
+
   // Modal de confirmación al estilo Drawnames: tarjeta gris claro con franja amarilla arriba y
   // botones a todo el ancho. Nunca usar confirm() nativo.
   // Uso: <Confirmar bind:abierto titulo="..." texto="..." onconfirmar={() => ...} />
   let {
     abierto = $bindable(false),
-    titulo = '¿Seguro?',
+    titulo,
     texto = '',
-    confirmar = 'Sí, continuar',
+    confirmar,
     peligro = true,
     onconfirmar
   }: {
@@ -17,6 +19,8 @@
     peligro?: boolean;
     onconfirmar: () => void;
   } = $props();
+
+  const t = $derived(textos());
 
   function cerrar() {
     abierto = false;
@@ -36,13 +40,13 @@
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <div class="modal-fondo" onclick={cerrar}>
     <div class="modal" role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()}>
-      <h3>{titulo}</h3>
+      <h3>{titulo ?? t.comun.seguro}</h3>
       {#if texto}<p>{texto}</p>{/if}
       <div class="modal-acciones">
         <button type="button" class="btn btn-bloque btn-seguir {peligro ? 'btn-primario' : ''}" onclick={ok}>
-          {confirmar}
+          {confirmar ?? t.comun.continuar}
         </button>
-        <button type="button" class="btn btn-contorno btn-bloque" onclick={cerrar}>Cancelar</button>
+        <button type="button" class="btn btn-contorno btn-bloque" onclick={cerrar}>{t.comun.cancelar}</button>
       </div>
     </div>
   </div>

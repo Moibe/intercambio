@@ -1,11 +1,7 @@
+import type { Textos } from './i18n/es';
+
 // Formato de la fecha y el presupuesto del intercambio. Hecho a mano (sin Intl) para que el
 // servidor y el navegador produzcan exactamente el mismo texto.
-
-export const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-export const MESES = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
-];
 
 // 'AAAA-MM-DD' → Date a medianoche local (sin corrimientos por zona horaria).
 function aFecha(iso: string): Date | null {
@@ -21,28 +17,31 @@ export function fechaValida(iso: string): boolean {
   return !!d && d.getFullYear() >= 2000 && d.getFullYear() <= 2100;
 }
 
-// "Jueves 24 de diciembre de 2026"
-export function formatearFecha(iso: string): string {
+// "Jueves 24 de diciembre de 2026", "Thursday, December 24, 2026"…
+export function formatearFecha(iso: string, t: Textos): string {
   const d = aFecha(iso);
   if (!d) return iso;
-  const dia = DIAS[d.getDay()];
-  return `${dia[0].toUpperCase()}${dia.slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+  const f = t.fechas;
+  return mayuscula(f.larga(f.dias[d.getDay()], d.getDate(), f.meses[d.getMonth()], d.getFullYear()));
 }
+
+export const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // "faltan 14 días", "¡es mañana!", "¡es hoy!"; null si ya pasó.
 // Se calcula en el navegador (con la fecha de quien lo ve), nunca en el servidor.
-export function cuentaRegresiva(iso: string, hoy: Date): string | null {
+export function cuentaRegresiva(iso: string, hoy: Date, t: Textos): string | null {
   const d = aFecha(iso);
   if (!d) return null;
   const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
   const dias = Math.round((d.getTime() - inicioHoy.getTime()) / 86_400_000);
   if (dias < 0) return null;
-  if (dias === 0) return '¡es hoy!';
-  if (dias === 1) return '¡es mañana!';
-  return `faltan ${dias} días`;
+  if (dias === 0) return t.fechas.hoy;
+  if (dias === 1) return t.fechas.manana;
+  return t.fechas.faltan(dias);
 }
 
-// 1500 → "$1,500"
-export function formatearPresupuesto(n: number): string {
-  return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// 1500 → "$1,500" en español, "1.500 €" en alemán. La moneda es la del grupo (no se convierte);
+// lo que cambia con el idioma es cómo se escribe.
+export function formatearPresupuesto(n: number, moneda: string, t: Textos): string {
+  return t.dinero.formato(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, t.dinero.miles), moneda);
 }

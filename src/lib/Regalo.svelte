@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { textos } from '$lib/i18n/actual';
+
   // Regalo dibujado a mano (SVG propio) con los colores del app.
   // abierto: la tapa salta y aparecen destellos. agitar: se mueve para llamar la atención.
   let {
@@ -16,7 +18,7 @@
   height={size}
   viewBox="0 0 120 120"
   role="img"
-  aria-label="Regalo"
+  aria-label={textos().regalo}
 >
   <ellipse cx="60" cy="110" rx="40" ry="5" fill="rgba(65,65,65,.14)" />
   <!-- caja -->

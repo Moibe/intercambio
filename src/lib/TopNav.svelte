@@ -2,19 +2,23 @@
   // Encabezado blanco con esquinas inferiores redondeadas y sombra suave, al estilo Drawnames:
   // logo a la izquierda, links en azul y negrita a la derecha.
   import { page } from '$app/state';
+  import { idiomaActual, textos } from '$lib/i18n/actual';
+  import { ruta } from '$lib/i18n/idiomas';
+  import Idiomas from '$lib/Idiomas.svelte';
   import Regalo from '$lib/Regalo.svelte';
 
-  const items = [
-    { href: '/', label: 'Inicio' },
-    { href: '/como-funciona', label: 'Cómo funciona' }
-  ];
+  const t = $derived(textos());
+  const items = $derived([
+    { href: ruta(idiomaActual(), 'inicio'), label: t.nav.inicio },
+    { href: ruta(idiomaActual(), 'como'), label: t.nav.como }
+  ]);
 </script>
 
 <header class="cabecera">
   <div class="cabecera-fila">
-    <a href="/" class="marca" aria-label="Intercambio, inicio">
+    <a href={items[0].href} class="marca" aria-label={t.nav.irInicio}>
       <Regalo size={38} />
-      <span class="marca-texto">Intercambio</span>
+      <span class="marca-texto">{t.marca}</span>
     </a>
 
     <nav class="nav">
@@ -23,6 +27,7 @@
           {it.label}
         </a>
       {/each}
+      <Idiomas />
     </nav>
   </div>
 </header>
@@ -58,6 +63,7 @@
   }
   .nav {
     display: flex;
+    align-items: center;
     gap: 6px;
   }
   .nav-link {
@@ -91,6 +97,12 @@
   }
   @media (max-width: 380px) {
     .marca-texto {
+      display: none;
+    }
+  }
+  /* En pantallas muy angostas el menú en francés no cabe: el logo ya lleva al inicio. */
+  @media (max-width: 350px) {
+    .nav-link:first-child {
       display: none;
     }
   }

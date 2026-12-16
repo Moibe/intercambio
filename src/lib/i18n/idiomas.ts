@@ -1,0 +1,112 @@
+// Idiomas de la app, sus direcciones y cómo se escoge uno.
+//
+// - Páginas públicas (inicio, cómo funciona): el idioma va en la dirección (/, /en, /fr, /pt, /de)
+//   para que los buscadores las encuentren por separado. Español no lleva prefijo.
+// - Links personales (/p, /g): la dirección es la misma para todos; el idioma sale de la cookie,
+//   del navegador o del idioma con que se creó el grupo (ver hooks.server.ts).
+//
+// Para agregar un idioma: su archivo en esta carpeta, una línea en IDIOMAS, CARGADORES y SLUGS,
+// sus ejemplos en $lib/server/ejemplos.ts y su imagen con `node scripts/og.mjs`.
+import type { Textos } from './es';
+
+export const IDIOMAS = ['es', 'en', 'fr', 'pt', 'de'] as const;
+export type Idioma = (typeof IDIOMAS)[number];
+
+export const NOMBRE_IDIOMA: Record<Idioma, string> = {
+  es: 'Español',
+  en: 'English',
+  fr: 'Français',
+  pt: 'Português',
+  de: 'Deutsch'
+};
+
+// Cada idioma se descarga solo cuando hace falta.
+const CARGADORES: Record<Idioma, () => Promise<Textos>> = {
+  es: () => import('./es').then((m) => m.es),
+  en: () => import('./en').then((m) => m.en),
+  fr: () => import('./fr').then((m) => m.fr),
+  pt: () => import('./pt').then((m) => m.pt),
+  de: () => import('./de').then((m) => m.de)
+};
+export const cargarTextos = (idioma: Idioma): Promise<Textos> => CARGADORES[idioma]();
+
+export const esIdioma = (x: unknown): x is Idioma => (IDIOMAS as readonly unknown[]).includes(x);
+
+// ---------- Direcciones ----------
+
+export type Pagina = 'inicio' | 'como';
+
+// Ruta real dentro de src/routes
+const INTERNA: Record<Pagina, string> = { inicio: '/', como: '/como-funciona' };
+
+const SLUGS: Record<Idioma, Record<Pagina, string>> = {
+  es: { inicio: '', como: 'como-funciona' },
+  en: { inicio: '', como: 'how-it-works' },
+  fr: { inicio: '', como: 'comment-ca-marche' },
+  pt: { inicio: '', como: 'como-funciona' },
+  de: { inicio: '', como: 'so-funktioniert-es' }
+};
+
+export const PAGINAS: Pagina[] = ['inicio', 'como'];
+
+export function ruta(idioma: Idioma, pagina: Pagina): string {
+  const partes = [idioma === 'es' ? '' : idioma, SLUGS[idioma][pagina]].filter(Boolean);
+  return '/' + partes.join('/');
+}
+
+const PUBLICAS = new Map<string, { idioma: Idioma; pagina: Pagina; interna: string }>();
+for (const idioma of IDIOMAS)
+  for (const pagina of PAGINAS)
+    PUBLICAS.set(ruta(idioma, pagina), { idioma, pagina, interna: INTERNA[pagina] });
+
+// '/fr/comment-ca-marche' → { idioma: 'fr', pagina: 'como', interna: '/como-funciona' }
+export const paginaPublica = (pathname: string) =>
+  PUBLICAS.get(pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname) ?? null;
+
+// Idioma del prefijo, aunque la página no exista (para que el error salga en ese idioma).
+export function idiomaDelPrefijo(pathname: string): Idioma | null {
+  const p = pathname.split('/')[1];
+  return esIdioma(p) ? p : null;
+}
+
+// ---------- Preferencia del navegador ----------
+
+// Primer idioma del encabezado Accept-Language que la app habla, respetando los pesos (q=).
+export function idiomaDelNavegador(encabezado: string | null): Idioma | null {
+  return preferidos(encabezado).map((p) => p.split('-')[0]).find(esIdioma) ?? null;
+}
+
+// ¿Pidió algún idioma concreto, aunque no sea uno de los nuestros? ('*' no cuenta)
+export const pidioAlguno = (encabezado: string | null): boolean => preferidos(encabezado).length > 0;
+
+function preferidos(encabezado: string | null): string[] {
+  return (encabezado ?? '')
+    .split(',')
+    .map((parte, i) => {
+      const [codigo, ...resto] = parte.trim().toLowerCase().split(';');
+      const q = resto.map((r) => /^\s*q=([\d.]+)/.exec(r)).find(Boolean)?.[1];
+      return { codigo: codigo.trim(), q: q === undefined ? 1 : Number(q), i };
+    })
+    .filter((p) => p.codigo && p.codigo !== '*' && p.q > 0)
+    .sort((a, b) => b.q - a.q || a.i - b.i)
+    .map((p) => p.codigo);
+}
+
+// ---------- Moneda ----------
+
+export const MONEDAS = ['$', '€', '£', 'R$', 'S/', 'CHF'] as const;
+export const esMoneda = (x: unknown): x is (typeof MONEDAS)[number] =>
+  (MONEDAS as readonly unknown[]).includes(x);
+
+// Con cuál empieza un grupo nuevo; el organizador la puede cambiar.
+export function monedaInicial(idioma: Idioma, encabezado: string | null): string {
+  const region = preferidos(encabezado)
+    .find((p) => p.startsWith(idioma + '-'))
+    ?.split('-')[1];
+  const porRegion: Record<string, string> = {
+    es: '€', pt: '€', fr: '€', de: '€', at: '€', be: '€', ie: '€', lu: '€',
+    gb: '£', br: 'R$', pe: 'S/', ch: 'CHF', ca: '$', us: '$', mx: '$'
+  };
+  const porIdioma: Record<Idioma, string> = { es: '$', en: '$', fr: '€', pt: 'R$', de: '€' };
+  return (region && porRegion[region]) || porIdioma[idioma];
+}

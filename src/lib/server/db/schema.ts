@@ -15,6 +15,11 @@ export const grupos = sqliteTable('grupos', {
 	// actualiza para el siguiente intercambio. fecha = 'AAAA-MM-DD' (sin hora ni zona horaria).
 	presupuesto: integer('presupuesto'),
 	fecha: text('fecha'),
+	// Símbolo con que se muestra el presupuesto ($, €, £…). Ver MONEDAS en $lib/i18n/idiomas.ts.
+	moneda: text('moneda').notNull().default('$'),
+	// Idioma con que se creó. Para los links personales cuando el navegador no dice cuál quiere
+	// (por ejemplo, la vista previa de un link en un chat).
+	idioma: text('idioma').notNull().default('es'),
 	// Última vez que el organizador o un participante abrió su link (para el superadmin:
 	// detectar grupos abandonados). Las visitas del superadmin no cuentan.
 	actividad: integer('actividad', { mode: 'timestamp' }),

@@ -6,16 +6,17 @@ import { normalizarToken, nuevoToken } from '$lib/server/tokens';
 import { marcarActividad } from '$lib/server/actividad';
 import { sortear } from '$lib/server/sorteo';
 import { fechaValida } from '$lib/detalles';
+import { esMoneda } from '$lib/i18n/idiomas';
 import type { Actions, PageServerLoad } from './$types';
 
 function cargarGrupo(adminToken: string, locals: App.Locals) {
-	if (locals.bloqueado) error(429, 'Hubo demasiados intentos con links que no existen desde tu conexión. Espera una hora y vuelve a abrir tu link.');
+	if (locals.bloqueado) error(429, locals.t.error.bloqueado);
 	const g = db
 		.select()
 		.from(grupos)
 		.where(eq(grupos.adminToken, normalizarToken(adminToken)))
 		.get();
-	if (!g) error(404, 'Ese link de organizador no existe.');
+	if (!g) error(404, locals.t.error.adminNoExiste);
 	if (!locals.esSuper) marcarActividad(g.id);
 	return g;
 }
@@ -100,7 +101,7 @@ export const actions: Actions = {
 	agregar: async ({ params, request, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
-		if (!nombre) return fail(400, { error: 'Escribe un nombre.' });
+		if (!nombre) return fail(400, { error: locals.t.servidor.faltaNombre });
 		db.insert(miembros).values({ grupoId: grupo.id, nombre, token: nuevoToken() }).run();
 		return { ok: true };
 	},
@@ -129,14 +130,14 @@ export const actions: Actions = {
 		const a = Number(form.get('a'));
 		const b = Number(form.get('b'));
 		const mutua = form.get('mutua') === 'on';
-		if (!a || !b || a === b) return fail(400, { error: 'Elige dos personas distintas.' });
+		if (!a || !b || a === b) return fail(400, { error: locals.t.servidor.dosDistintas });
 		const ids = db
 			.select({ id: miembros.id })
 			.from(miembros)
 			.where(eq(miembros.grupoId, grupo.id))
 			.all()
 			.map((m) => m.id);
-		if (!ids.includes(a) || !ids.includes(b)) return fail(400, { error: 'Miembro inválido.' });
+		if (!ids.includes(a) || !ids.includes(b)) return fail(400, { error: locals.t.servidor.miembroInvalido });
 
 		const filas = [{ grupoId: grupo.id, miembroId: a, excluidoId: b }];
 		if (mutua) filas.push({ grupoId: grupo.id, miembroId: b, excluidoId: a });
@@ -158,11 +159,11 @@ export const actions: Actions = {
 	sortear: async ({ params, request, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
-		if (!nombre) return fail(400, { error: 'Ponle nombre al sorteo (ej. Navidad 2026).', enSorteo: true });
+		if (!nombre) return fail(400, { error: locals.t.servidor.faltaSorteo(new Date().getFullYear()), enSorteo: true });
 
 		const [vigente] = ultimosSorteos(grupo.id, 1);
 		const r = sortear(...datosParaSortear(grupo.id, vigente?.id));
-		if (!r.ok) return fail(400, { error: r.motivo, enSorteo: true });
+		if (!r.ok) return fail(400, { error: locals.t.servidor[r.motivo], enSorteo: true });
 
 		db.transaction((tx) => {
 			const s = tx
@@ -183,10 +184,10 @@ export const actions: Actions = {
 	rehacer: async ({ params, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
 		const [vigente, anteriorAlVigente] = ultimosSorteos(grupo.id, 2);
-		if (!vigente) return fail(400, { error: 'Todavía no hay un sorteo que rehacer.', enSorteo: true });
+		if (!vigente) return fail(400, { error: locals.t.servidor.nadaQueRehacer, enSorteo: true });
 
 		const r = sortear(...datosParaSortear(grupo.id, anteriorAlVigente?.id));
-		if (!r.ok) return fail(400, { error: r.motivo, enSorteo: true });
+		if (!r.ok) return fail(400, { error: locals.t.servidor[r.motivo], enSorteo: true });
 
 		db.transaction((tx) => {
 			tx.delete(sorteos).where(eq(sorteos.id, vigente.id)).run(); // en cascada: sus asignaciones
@@ -206,7 +207,7 @@ export const actions: Actions = {
 		// Guarda el nombre del siguiente sorteo sin sortear todavía.
 		const grupo = cargarGrupo(params.admin, locals);
 		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
-		if (!nombre) return fail(400, { error: 'Escribe el nombre del sorteo.' });
+		if (!nombre) return fail(400, { error: locals.t.servidor.faltaNombreSorteo });
 		db.update(grupos).set({ proximoSorteo: nombre }).where(eq(grupos.id, grupo.id)).run();
 		return { ok: true, nombreGuardado: true };
 	},
@@ -219,20 +220,25 @@ export const actions: Actions = {
 		// "$1,500" o "1500.00" → 1500 (se ignoran los centavos)
 		const presupuestoTxt = String(form.get('presupuesto') ?? '').trim().replace(/[.,]\d{1,2}$/, '');
 		const digitos = presupuestoTxt.replace(/[^\d]/g, '');
+		const moneda = form.get('moneda');
 
 		if (fechaTxt && !fechaValida(fechaTxt)) {
-			return fail(400, { errorDetalles: 'Esa fecha no es válida.' });
+			return fail(400, { errorDetalles: locals.t.servidor.fechaInvalida });
 		}
-		if (presupuestoTxt && (!digitos || /[^\d$,.\s]/.test(presupuestoTxt))) {
-			return fail(400, { errorDetalles: 'Escribe el presupuesto solo con números, por ejemplo 500.' });
+		if (presupuestoTxt && (!digitos || /[^\d$€£RSCHF/,.'\s]/.test(presupuestoTxt))) {
+			return fail(400, { errorDetalles: locals.t.servidor.presupuestoNumeros });
 		}
 		const presupuesto = digitos ? Number(digitos) : null;
 		if (presupuesto !== null && (presupuesto < 1 || presupuesto > 10_000_000)) {
-			return fail(400, { errorDetalles: 'Ese presupuesto no parece correcto.' });
+			return fail(400, { errorDetalles: locals.t.servidor.presupuestoRaro });
 		}
 
 		db.update(grupos)
-			.set({ fecha: fechaTxt || null, presupuesto })
+			.set({
+				fecha: fechaTxt || null,
+				presupuesto,
+				moneda: esMoneda(moneda) ? moneda : grupo.moneda
+			})
 			.where(eq(grupos.id, grupo.id))
 			.run();
 		return { ok: true, detallesGuardados: true };

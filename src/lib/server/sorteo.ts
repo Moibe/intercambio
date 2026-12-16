@@ -10,7 +10,7 @@ export type Par = { daId: number; recibeId: number };
 
 export type ResultadoSorteo =
 	| { ok: true; pares: Par[]; sinRepetir: boolean }
-	| { ok: false; motivo: string };
+	| { ok: false; motivo: 'pocos' | 'imposible' };
 
 function barajar<T>(arr: T[]): T[] {
 	const a = [...arr];
@@ -54,7 +54,7 @@ export function sortear(
 	anterior: Par[] // asignaciones del sorteo previo (a evitar)
 ): ResultadoSorteo {
 	if (miembroIds.length < 2) {
-		return { ok: false, motivo: 'Se necesitan al menos 2 participantes.' };
+		return { ok: false, motivo: 'pocos' };
 	}
 	const base = new Map<number, Set<number>>();
 	for (const id of miembroIds) base.set(id, new Set());
@@ -72,8 +72,5 @@ export function sortear(
 	const r2 = resolver(miembroIds, base);
 	if (r2) return { ok: true, pares: r2, sinRepetir: anterior.length === 0 };
 
-	return {
-		ok: false,
-		motivo: 'Las exclusiones hacen imposible el sorteo. Quita alguna o agrega participantes.'
-	};
+	return { ok: false, motivo: 'imposible' };
 }

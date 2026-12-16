@@ -50,6 +50,13 @@
       "when": 1797413277493,
       "tag": "0006_bent_jubilee",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797415289013,
+      "tag": "0007_broken_frank_castle",
+      "breakpoints": true
     }
   ]
 }

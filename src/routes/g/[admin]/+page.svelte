@@ -1,15 +1,20 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Calendario from '$lib/Calendario.svelte';
   import Confirmar from '$lib/Confirmar.svelte';
   import Regalo from '$lib/Regalo.svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
   import { formatearFecha, formatearPresupuesto } from '$lib/detalles';
+  import { MONEDAS } from '$lib/i18n/idiomas';
+  import Rico from '$lib/Rico.svelte';
+  import Seo from '$lib/Seo.svelte';
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
+  const t = $derived(data.t);
+  const tp = $derived(t.panel);
 
   const nombreDe = (id: number) => data.miembros.find((m) => m.id === id)?.nombre ?? '?';
   const linkDe = (token: string) => `${data.origen}/p/${token}`;
@@ -43,6 +48,8 @@
 
   let nombreGuardado = $state(false);
   let detallesGuardados = $state(false);
+  // Con bind (no value={data…}) para que el refresco automático no pise lo que se está eligiendo.
+  let moneda = $state(untrack(() => data.grupo.moneda));
   // null = lo decide si ya hay un nombre guardado para el siguiente intercambio;
   // true/false = el organizador abrió u ocultó las opciones.
   let masOpciones = $state<boolean | null>(null);
@@ -62,7 +69,7 @@
   let modalAbierto = $state(false);
   let modalTitulo = $state('');
   let modalTexto = $state('');
-  let modalConfirmar = $state('Sí, continuar');
+  let modalConfirmar = $state('');
   let modalAccion = $state<() => void>(() => {});
   function pedirConfirmacion(titulo: string, texto: string, confirmar: string, accion: () => void) {
     modalTitulo = titulo;
@@ -79,11 +86,9 @@
 
   function quitarMiembro(id: number, nombre: string) {
     pedirConfirmacion(
-      `¿Quitar a ${nombre}?`,
-      ultimo
-        ? 'Su link dejará de funcionar y el sorteo actual quedará incompleto: tendrás que volver a sortear.'
-        : 'Su link dejará de funcionar.',
-      'Sí, quitar',
+      tp.quitarTitulo(nombre),
+      ultimo ? tp.quitarConSorteo : tp.quitarSinSorteo,
+      tp.quitarSi,
       () => {
         idPendiente = id;
         queueMicrotask(() => formQuitar.requestSubmit());
@@ -92,9 +97,9 @@
   }
   function regenerarLink(id: number, nombre: string) {
     pedirConfirmacion(
-      `¿Nuevo link para ${nombre}?`,
-      'El link anterior dejará de funcionar. Tendrás que mandarle el nuevo.',
-      'Sí, generar otro',
+      tp.regenerarTitulo(nombre),
+      tp.regenerarQue,
+      tp.regenerarSi,
       () => {
         idPendiente = id;
         queueMicrotask(() => formRegenerar.requestSubmit());
@@ -105,27 +110,23 @@
     if (!ultimo) return;
     const anterior = data.sorteos[1];
     pedirConfirmacion(
-      `¿Volver a sortear "${ultimo.nombre}"?`,
+      tp.rehacerTitulo(ultimo.nombre),
       [
-        'Se reemplaza el sorteo actual y a cada quien le puede tocar alguien distinto.',
-        yaVieron === 1
-          ? 'La persona que ya vio su resultado tendrá que volver a abrir su link.'
-          : yaVieron > 1
-            ? `Las ${yaVieron} personas que ya vieron su resultado tendrán que volver a abrir su link.`
-            : '',
-        anterior ? `Se sigue evitando repetir a quien le tocó en "${anterior.nombre}".` : ''
+        tp.rehacerQue,
+        yaVieron > 0 ? tp.rehacerVieron(yaVieron) : '',
+        anterior ? tp.rehacerEvita(anterior.nombre) : ''
       ]
         .filter(Boolean)
         .join(' '),
-      'Sí, volver a sortear',
+      tp.rehacerSi,
       () => queueMicrotask(() => formRehacer.requestSubmit())
     );
   }
   function borrarSorteo(id: number, nombre: string) {
     pedirConfirmacion(
-      `¿Borrar "${nombre}"?`,
-      'Se pierden las asignaciones. Si era el más reciente, el siguiente sorteo evitará repetir contra el anterior a este.',
-      'Sí, borrar',
+      tp.borrarTitulo(nombre),
+      tp.borrarQue,
+      tp.borrarSi,
       () => {
         idPendiente = id;
         queueMicrotask(() => formBorrarSorteo.requestSubmit());
@@ -134,18 +135,16 @@
   }
 
   const fecha = (d: Date) =>
-    new Date(d).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+    new Date(d).toLocaleDateString(t.locale, { day: 'numeric', month: 'short', year: 'numeric' });
 </script>
 
-<svelte:head>
-  <title>{data.grupo.nombre} · organizador</title>
-</svelte:head>
+<Seo titulo={tp.tituloPestana(data.grupo.nombre)} descripcion={t.seo.panelDescripcion} />
 
 <div class="pagina">
   <div class="encabezado">
     <Regalo size={64} />
     <div>
-      <span class="etiqueta">Panel del organizador</span>
+      <span class="etiqueta">{tp.etiqueta}</span>
       <h1>{data.grupo.nombre}</h1>
     </div>
   </div>
@@ -157,11 +156,11 @@
   {/snippet}
 
   <div class="card link-admin">
-    <h2>Tu link de organizador</h2>
-    <p class="tenue">Guárdalo bien: es tu única forma de volver a este panel.</p>
+    <h2>{tp.tuLink}</h2>
+    <p class="tenue">{tp.guardalo}</p>
     {@render link('g', data.grupo.adminToken)}
     <button class="btn btn-contorno btn-bloque copiar-admin" type="button" onclick={() => copiar(linkAdmin, 'admin')}>
-      {copiado === 'admin' ? '¡Copiado!' : 'Copiar link de organizador'}
+      {copiado === 'admin' ? t.comun.copiado : tp.copiarAdmin}
     </button>
   </div>
 
@@ -171,26 +170,20 @@
   {#if ultimo}
     {#if sinAsignacion.length > 0}
       <div class="aviso aviso-error estado-sorteo">
-        <strong>El sorteo "{ultimo.nombre}" quedó incompleto.</strong>
-        {sinAsignacion.map((m) => m.nombre).join(', ')}
-        {sinAsignacion.length === 1 ? 'no tiene' : 'no tienen'} a quién regalarle porque cambió la lista de
-        participantes después de sortear. Vuelve a sortear para que a todos les toque alguien.
+        <strong>{tp.incompleto(ultimo.nombre)}</strong>
+        {tp.sinAQuien(sinAsignacion.map((m) => m.nombre).join(', '), sinAsignacion.length)}
       </div>
     {:else}
       <div class="aviso aviso-ok estado-sorteo">
-        <strong>
-          {form?.sorteado ? '¡Sorteo hecho!' : 'Sorteo realizado:'}
-          "{ultimo.nombre}", el {fecha(ultimo.creado)}.
-        </strong>
+        <strong>{tp.sorteoHecho(ultimo.nombre, fecha(ultimo.creado), !!form?.sorteado)}</strong>
         {#if yaVieron === data.vistos.length}
-          Todos ya vieron a quién le regalan.
+          {tp.todosVieron}
         {:else}
-          {yaVieron} de {data.vistos.length} ya {yaVieron === 1 ? 'vio a quién le regala' : 'vieron a quién le regalan'}.
-          Manda a cada quien su link.
+          {tp.algunosVieron(yaVieron, data.vistos.length)}
         {/if}
         {#if !ultimo.sinRepetir}
           <span class="repeticion">
-            Con estas exclusiones no fue posible evitar que alguien repita a quien le tocó la vez pasada.
+            {tp.conRepeticion}
           </span>
         {/if}
       </div>
@@ -199,14 +192,14 @@
 
   <!-- Fecha y presupuesto: los ven todos en su link -->
   <div class="card">
-    <h2>Fecha y presupuesto</h2>
+    <h2>{tp.detalles}</h2>
     {#if data.grupo.fecha || data.grupo.presupuesto}
       <p class="tenue">
-        Así los ven todos en su link:
-        {#if data.grupo.fecha}<strong>{formatearFecha(data.grupo.fecha)}</strong>{/if}{#if data.grupo.fecha && data.grupo.presupuesto}{' · '}{/if}{#if data.grupo.presupuesto}<strong>{formatearPresupuesto(data.grupo.presupuesto)}</strong> por regalo{/if}.
+        {tp.asiLoVen}
+        {#if data.grupo.fecha}<strong>{formatearFecha(data.grupo.fecha, t)}</strong>{/if}{#if data.grupo.fecha && data.grupo.presupuesto}{' · '}{/if}{#if data.grupo.presupuesto}<strong>{formatearPresupuesto(data.grupo.presupuesto, data.grupo.moneda, t)}</strong> {t.comun.porRegalo}{/if}.
       </p>
     {:else}
-      <p class="tenue">Opcionales. Todos los verán en su link y puedes cambiarlos cuando quieras.</p>
+      <p class="tenue">{tp.opcionales}</p>
     {/if}
     {#if form?.errorDetalles}
       <div class="aviso aviso-error">{form.errorDetalles}</div>
@@ -225,19 +218,21 @@
     >
       <div class="detalles-form">
         <div class="campo">
-          <label for="fecha">Fecha del intercambio</label>
+          <label for="fecha">{t.comun.fechaIntercambio}</label>
           <Calendario id="fecha" name="fecha" valor={data.grupo.fecha} />
         </div>
         <div class="campo">
-          <label for="presupuesto">Presupuesto por regalo</label>
+          <label for="presupuesto">{tp.presupuesto}</label>
           <div class="con-signo">
-            <span aria-hidden="true">$</span>
+            <select name="moneda" class="select moneda" aria-label={tp.moneda} bind:value={moneda}>
+              {#each MONEDAS as m (m)}<option value={m}>{m}</option>{/each}
+            </select>
             <input
               id="presupuesto"
               name="presupuesto"
               class="input"
               inputmode="numeric"
-              placeholder="500"
+              placeholder={tp.ejemploPresupuesto}
               maxlength="12"
               autocomplete="off"
               defaultValue={data.grupo.presupuesto ?? ''}
@@ -246,21 +241,21 @@
         </div>
       </div>
       <button class="btn btn-contorno btn-bloque" type="submit">
-        {detallesGuardados ? '¡Guardado!' : 'Guardar'}
+        {detallesGuardados ? t.comun.guardado : t.comun.guardar}
       </button>
     </form>
   </div>
 
   <!-- Participantes -->
   <div class="card">
-    <h2>Participantes <span class="chip chip-azul">{data.miembros.length}</span></h2>
+    <h2>{tp.participantes} <span class="chip chip-azul">{data.miembros.length}</span></h2>
     <form method="POST" action="?/agregar" use:enhance class="fila fila-inline agregar">
-      <input name="nombre" class="input" placeholder="Nombre de quien participa" required autocomplete="off" aria-label="Nombre" />
-      <button class="btn" type="submit">Agregar</button>
+      <input name="nombre" class="input" placeholder={tp.nombreParticipante} required autocomplete="off" aria-label={tp.nombre} />
+      <button class="btn" type="submit">{t.comun.agregar}</button>
     </form>
 
     {#if data.miembros.length === 0}
-      <p class="tenue">Aún no hay nadie.</p>
+      <p class="tenue">{tp.nadie}</p>
     {:else}
       <ul class="lista">
         {#each data.miembros as m (m.id)}
@@ -272,13 +267,13 @@
                   <strong>{m.nombre}</strong>
                   {#if ultimo}
                     {#if vistoDe(m.id)}
-                      <span class="chip chip-ok">ya vio su resultado</span>
+                      <span class="chip chip-ok">{tp.yaVio}</span>
                     {:else}
-                      <span class="chip">aún no lo abre</span>
+                      <span class="chip">{tp.noAbre}</span>
                     {/if}
                   {/if}
                   {#if deseosDe(m.id) > 0}
-                    <span class="chip chip-aviso">{deseosDe(m.id)} {deseosDe(m.id) === 1 ? 'deseo' : 'deseos'}</span>
+                    <span class="chip chip-aviso">{tp.deseos(deseosDe(m.id))}</span>
                   {/if}
                 </div>
                 {@render link('p', m.token)}
@@ -286,13 +281,13 @@
             </div>
             <div class="fila acciones">
               <button class="btn btn-chico btn-contorno" type="button" onclick={() => copiar(linkDe(m.token), m.token)}>
-                {copiado === m.token ? '¡Copiado!' : 'Copiar link'}
+                {copiado === m.token ? t.comun.copiado : tp.copiarLink}
               </button>
               <button class="btn btn-chico btn-contorno" type="button" onclick={() => regenerarLink(m.id, m.nombre)}>
-                Nuevo link
+                {tp.nuevoLink}
               </button>
               <button class="btn-quitar" type="button" onclick={() => quitarMiembro(m.id, m.nombre)}>
-                Quitar
+                {t.comun.quitar}
               </button>
             </div>
           </li>
@@ -303,31 +298,31 @@
 
   <!-- Exclusiones -->
   <div class="card">
-    <h2>Exclusiones</h2>
-    <p class="tenue">Quién NO puede regalarle a quién: parejas, hermanos, compañeros de la misma área, etc.</p>
+    <h2>{tp.exclusiones}</h2>
+    <p class="tenue">{tp.exclusionesQue}</p>
     {#if data.miembros.length >= 2}
       <form method="POST" action="?/excluir" use:enhance class="excl-form">
-        <select name="a" class="select" required aria-label="Quién">
-          <option value="">Quién…</option>
+        <select name="a" class="select" required aria-label={tp.quien}>
+          <option value="">{tp.quienOpcion}</option>
           {#each data.miembros as m (m.id)}<option value={m.id}>{m.nombre}</option>{/each}
         </select>
-        <span class="excl-texto">no le regala a</span>
-        <select name="b" class="select" required aria-label="A quién">
-          <option value="">…a quién</option>
+        <span class="excl-texto">{tp.noRegala}</span>
+        <select name="b" class="select" required aria-label={tp.aQuien}>
+          <option value="">{tp.aQuienOpcion}</option>
           {#each data.miembros as m (m.id)}<option value={m.id}>{m.nombre}</option>{/each}
         </select>
-        <label class="casilla"><input type="checkbox" name="mutua" checked /> En ambos sentidos</label>
-        <button class="btn" type="submit">Agregar exclusión</button>
+        <label class="casilla"><input type="checkbox" name="mutua" checked /> {tp.ambos}</label>
+        <button class="btn" type="submit">{tp.agregarExclusion}</button>
       </form>
     {/if}
     {#if ultimo}
       <p class="tenue pista">
-        Ya sorteaste: si cambias las exclusiones, vuelve a sortear (en "Sorteo", abajo) para que se apliquen.
+        {tp.yaSorteaste}
       </p>
     {/if}
 
     {#if data.exclusiones.length === 0}
-      <p class="tenue vacio">Sin exclusiones: cualquiera le puede tocar a cualquiera.</p>
+      <p class="tenue vacio">{tp.sinExclusiones}</p>
     {:else}
       <ul class="lista">
         {#each data.exclusiones as e (e.id)}
@@ -335,7 +330,7 @@
             <div class="excl-par">
               <span class="avatar avatar-chico" style="background:{colorAvatar(nombreDe(e.miembroId))}">{iniciales(nombreDe(e.miembroId))}</span>
               <strong>{nombreDe(e.miembroId)}</strong>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-label="no le regala a">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-label={tp.noRegala}>
                 <circle cx="12" cy="12" r="9" fill="none" stroke="#e7131a" stroke-width="2.4" />
                 <path d="M6 18L18 6" stroke="#e7131a" stroke-width="2.4" stroke-linecap="round" />
               </svg>
@@ -344,7 +339,7 @@
             </div>
             <form method="POST" action="?/quitarExclusion" use:enhance>
               <input type="hidden" name="id" value={e.id} />
-              <button class="btn-quitar" type="submit">Quitar</button>
+              <button class="btn-quitar" type="submit">{t.comun.quitar}</button>
             </form>
           </li>
         {/each}
@@ -370,81 +365,80 @@
         }}
     >
       <div class="campo">
-        <label for="nombre-sorteo">Nombre del sorteo</label>
+        <label for="nombre-sorteo">{tp.nombreSorteo}</label>
         <div class="fila fila-inline">
           <input
             id="nombre-sorteo"
             name="nombre"
             class="input"
-            placeholder="Navidad {ultimo ? new Date(ultimo.creado).getFullYear() + 1 : new Date().getFullYear()}"
+            placeholder={tp.ejemploSorteo(
+              ultimo ? new Date(ultimo.creado).getFullYear() + 1 : new Date().getFullYear()
+            )}
             defaultValue={data.grupo.proximoSorteo ?? ''}
             required
             autocomplete="off"
           />
           <button class="btn btn-contorno" type="submit" formaction="?/guardarNombre">
-            {nombreGuardado ? '¡Guardado!' : 'Guardar'}
+            {nombreGuardado ? t.comun.guardado : t.comun.guardar}
           </button>
         </div>
       </div>
       <button class="btn btn-primario btn-bloque btn-seguir" type="submit" disabled={data.miembros.length < 2}>
-        Sortear
+        {tp.sortear}
       </button>
       {#if data.miembros.length < 2}
-        <p class="tenue falta">Agrega al menos 2 personas para poder sortear.</p>
+        <p class="tenue falta">{tp.faltanPersonas}</p>
       {/if}
     </form>
   {/snippet}
 
   <div class="card" id="sorteo">
-    <h2>Sorteo</h2>
+    <h2>{tp.sorteo}</h2>
     {#if form?.error && form?.enSorteo}
       <div class="aviso aviso-error">{form.error}</div>
     {/if}
     {#if !ultimo}
-      <p class="tenue">Cuando estén todos y las exclusiones, sortea. Después manda a cada quien su link.</p>
+      <p class="tenue">{tp.cuandoEsten}</p>
       {@render formSorteo()}
     {:else}
-      <p class="tenue">Vigente: <strong>{ultimo.nombre}</strong>, del {fecha(ultimo.creado)}.</p>
+      <p class="tenue"><Rico texto={tp.vigenteDel(ultimo.nombre, fecha(ultimo.creado))} /></p>
       {#if sinAsignacion.length > 0}
         <button class="btn btn-primario btn-bloque btn-seguir" type="button" onclick={rehacerSorteo}>
-          Volver a sortear "{ultimo.nombre}"
+          {tp.volverASortearEste(ultimo.nombre)}
         </button>
       {/if}
     {/if}
     <p class="tenue nota">
-      Tú también participas, así que aquí no se muestra a quién le toca a cada quien. Ábrelo desde tu
-      propio link personal, como todos.
+      {tp.tuParticipas}
     </p>
 
     <!-- Ya sorteado: lo de volver a sortear queda guardado detrás de un enlace -->
     {#if ultimo}
       {#if !opcionesAbiertas}
         <button class="mas-opciones" type="button" onclick={() => (masOpciones = true)}>
-          {sinAsignacion.length > 0 ? 'Empezar otro intercambio' : 'Volver a sortear o empezar otro intercambio'}
+          {sinAsignacion.length > 0 ? tp.empezarOtro : tp.volverOEmpezar}
         </button>
       {:else}
         <div class="opciones">
           {#if sinAsignacion.length === 0}
             <div class="opcion">
-              <h3>Volver a sortear "{ultimo.nombre}"</h3>
+              <h3>{tp.volverASortearEste(ultimo.nombre)}</h3>
               <p class="tenue">
-                Si cambiaron las exclusiones o algo salió mal. Reemplaza este sorteo: a cada quien le puede
-                tocar alguien distinto, aunque ya haya visto su resultado.
+                {tp.volverQue}
               </p>
               <button class="btn btn-contorno btn-bloque" type="button" onclick={rehacerSorteo}>
-                Volver a sortear
+                {tp.volverASortear}
               </button>
             </div>
           {/if}
           <div class="opcion">
-            <h3>Empezar otro intercambio</h3>
+            <h3>{tp.empezarOtro}</h3>
             <p class="tenue">
-              Para el siguiente, por ejemplo el del próximo año. "{ultimo.nombre}" queda en el historial y
-              nadie repetirá a quien le tocó ahí. Recuerda actualizar la fecha y el presupuesto.
+              {tp.empezarQue(ultimo.nombre)}
             </p>
             {@render formSorteo()}
           </div>
-          <button class="mas-opciones" type="button" onclick={() => (masOpciones = false)}>Ocultar</button>
+          <button class="mas-opciones" type="button" onclick={() => (masOpciones = false)}>{tp.ocultar}</button>
         </div>
       {/if}
     {/if}
@@ -453,18 +447,18 @@
   <!-- Historial -->
   {#if data.sorteos.length > 0}
     <div class="card">
-      <h2>Historial</h2>
+      <h2>{tp.historial}</h2>
       <ul class="lista">
         {#each data.sorteos as s, i (s.id)}
           <li>
             <div class="fila">
               <strong>{s.nombre}</strong>
               <span class="tenue">{fecha(s.creado)}</span>
-              {#if i === 0}<span class="chip chip-azul">vigente</span>{/if}
-              {#if !s.sinRepetir}<span class="chip chip-aviso">con repeticiones</span>{/if}
+              {#if i === 0}<span class="chip chip-azul">{tp.vigente}</span>{/if}
+              {#if !s.sinRepetir}<span class="chip chip-aviso">{tp.repeticiones}</span>{/if}
             </div>
             <button class="btn-quitar" type="button" onclick={() => borrarSorteo(s.id, s.nombre)}>
-              Borrar
+              {tp.borrar}
             </button>
           </li>
         {/each}
@@ -615,29 +609,34 @@
   }
   .detalles-form {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 0 12px;
   }
   .con-signo {
-    position: relative;
-  }
-  .con-signo span {
-    position: absolute;
-    left: 16px;
-    top: 8px;
-    height: 48px;
     display: flex;
-    align-items: center;
+  }
+  .con-signo .moneda {
+    flex: none;
+    width: auto;
+    padding: 0 34px 0 14px;
+    background-position: right 10px center;
+    background-size: 16px;
+    border-right: 0;
+    border-radius: 6px 0 0 6px;
     font-weight: 600;
-    color: var(--dn-gris);
-    pointer-events: none;
   }
   .con-signo .input {
-    padding-left: 32px;
+    flex: 1;
+    min-width: 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .con-signo .moneda:focus {
+    position: relative;
+    border-right: 1px solid var(--dn-azul);
   }
   @media (max-width: 520px) {
     .detalles-form {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .falta {

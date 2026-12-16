@@ -1,31 +1,25 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
+  import { ruta } from '$lib/i18n/idiomas';
   import Regalo from '$lib/Regalo.svelte';
+  import Seo from '$lib/Seo.svelte';
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
 
-  const beneficios = [
-    'Cada quien recibe su propio link: sin cuentas ni contraseñas.',
-    'Exclusiones para que no te toque tu pareja, tu roomie o quien tú decidas.',
-    'Nadie repite a quien le tocó la vez pasada.',
-    'Fecha, presupuesto y lista de deseos a la vista de cada quien.',
-    'Preguntas anónimas a quien te tocó, para atinarle al regalo.'
-  ];
+  const t = $derived(data.t);
 </script>
 
-<svelte:head>
-  <title>Intercambio de regalos · familia, trabajo y amigos</title>
-</svelte:head>
+<Seo pagina="inicio" titulo={t.seo.inicioTitulo} descripcion={t.seo.inicioDescripcion} />
 
 <div class="pagina-ancha">
   <section class="hero">
     <div class="hero-texto">
       <Regalo size={96} agitar />
-      <h1>¡Organiza tu intercambio de regalos!</h1>
-      <p class="lema">Con la familia, en el trabajo o con tu grupo de amigos.</p>
+      <h1>{t.inicio.titulo}</h1>
+      <p class="lema">{t.inicio.lema}</p>
       <ul class="beneficios">
-        {#each beneficios as b (b)}
+        {#each t.inicio.beneficios as b (b)}
           <li>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="11" fill="#287cfb" />
@@ -38,13 +32,13 @@
     </div>
 
     <div class="card hero-card">
-      <h2>Crea tu grupo</h2>
+      <h2>{t.inicio.crea}</h2>
       {#if form?.error}
         <div class="aviso aviso-error">{form.error}</div>
       {/if}
       <form method="POST" action="?/crear" use:enhance>
         <div class="campo">
-          <label for="nombre">Nombre del grupo</label>
+          <label for="nombre">{t.inicio.nombreGrupo}</label>
           <input
             id="nombre"
             name="nombre"
@@ -56,7 +50,7 @@
           />
         </div>
         <div class="campo">
-          <label for="organizador">Tu nombre</label>
+          <label for="organizador">{t.inicio.tuNombre}</label>
           <input
             id="organizador"
             name="organizador"
@@ -67,44 +61,29 @@
             required
           />
         </div>
-        <p class="tenue nota">Serás el organizador y también participas en el sorteo.</p>
-        <button class="btn btn-primario btn-bloque btn-seguir" type="submit">Comenzar</button>
+        <p class="tenue nota">{t.inicio.nota}</p>
+        <button class="btn btn-primario btn-bloque btn-seguir" type="submit">{t.inicio.comenzar}</button>
       </form>
     </div>
   </section>
 
   <section class="card">
-    <h2>¿Cómo funciona?</h2>
+    <h2>{t.inicio.como}</h2>
     <ol class="pasos">
-      <li class="paso">
-        <span class="paso-num">1</span>
-        <div>
-          <h3>Crea el grupo y agrega a todos</h3>
-          <p>Tú eres el organizador y recibes un link para volver a tu panel.</p>
-        </div>
-      </li>
-      <li class="paso">
-        <span class="paso-num">2</span>
-        <div>
-          <h3>Define las exclusiones</h3>
-          <p>Parejas, hermanos, compañeros de la misma área: quien no deba regalarle a alguien, no le toca.</p>
-        </div>
-      </li>
-      <li class="paso">
-        <span class="paso-num">3</span>
-        <div>
-          <h3>Sortea y manda los links</h3>
-          <p>Cada quien abre su link y destapa a quién le regala.</p>
-        </div>
-      </li>
+      {#each t.inicio.pasos as [titulo, texto], i (i)}
+        <li class="paso">
+          <span class="paso-num">{i + 1}</span>
+          <div>
+            <h3>{titulo}</h3>
+            <p>{texto}</p>
+          </div>
+        </li>
+      {/each}
     </ol>
-    <p class="mas"><a href="/como-funciona">Ver todos los detalles</a></p>
+    <p class="mas"><a href={ruta(data.idioma, 'como')}>{t.inicio.detalles}</a></p>
   </section>
 
-  <p class="tenue regreso">
-    ¿Ya tienes un grupo? Entra con tu link de organizador. Si eres participante, usa el link
-    personal que te mandaron.
-  </p>
+  <p class="tenue regreso">{t.inicio.regreso}</p>
 </div>
 
 <style>

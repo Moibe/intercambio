@@ -4,6 +4,7 @@
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
   import Regalo from '$lib/Regalo.svelte';
+  import Seo from '$lib/Seo.svelte';
   import { onMount } from 'svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
   import { SvelteSet } from 'svelte/reactivity';
@@ -12,6 +13,8 @@
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
+  const t = $derived(data.t);
+  const tp = $derived(t.personal);
 
   // Si ya lo había abierto antes, se muestra directo; si no, hay que "destapar".
   // svelte-ignore state_referenced_locally
@@ -23,7 +26,7 @@
   // navegador (el servidor puede estar en otra zona horaria).
   let hoy = $state<Date | null>(null);
   onMount(() => (hoy = new Date()));
-  const cuenta = $derived(hoy && data.grupo.fecha ? cuentaRegresiva(data.grupo.fecha, hoy) : null);
+  const cuenta = $derived(hoy && data.grupo.fecha ? cuentaRegresiva(data.grupo.fecha, hoy, t) : null);
 
   // Links de Amazon a los que ya se les dio clic: debajo sale un aviso, porque si la persona no
   // tiene sesión, Amazon (sobre todo su app) pide iniciarla y después la deja en la página
@@ -31,15 +34,9 @@
   const clicAmazon = new SvelteSet<number>();
 
   // Preguntas anónimas
-  const SUGERENCIAS = [
-    '¿Qué talla de ropa eres?',
-    '¿Qué colores te gustan?',
-    '¿Qué te gusta hacer en tu tiempo libre?',
-    '¿Hay algo que definitivamente no quieras?'
-  ];
   let nuevaPregunta = $state('');
   // Las sugerencias que ya preguntó ya no se ofrecen
-  const sugerencias = $derived(SUGERENCIAS.filter((s) => !data.misPreguntas.some((p) => p.texto === s)));
+  const sugerencias = $derived(tp.sugerencias.filter((s) => !data.misPreguntas.some((p) => p.texto === s)));
   const sinResponder = $derived(data.preguntasParaMi.filter((p) => !p.respuesta).length);
   let respondida = $state<number | null>(null);
 
@@ -77,9 +74,7 @@
   }));
 </script>
 
-<svelte:head>
-  <title>{data.grupo.nombre} · {data.yo.nombre}</title>
-</svelte:head>
+<Seo titulo="{data.grupo.nombre} · {data.yo.nombre}" descripcion={t.seo.personalDescripcion} />
 
 {#snippet verLink(d: { id: number; url: string | null })}
   {#if d.url}
@@ -89,12 +84,11 @@
       target="_blank"
       rel="noopener noreferrer nofollow"
       onclick={() => amazon && clicAmazon.add(d.id)}
-      onauxclick={() => amazon && clicAmazon.add(d.id)}>Ver link</a
+      onauxclick={() => amazon && clicAmazon.add(d.id)}>{tp.verLink}</a
     >
     {#if clicAmazon.has(d.id)}
       <small class="nota-amazon" transition:fly={{ y: -4, duration: 160 }}>
-        ¿Amazon te pidió iniciar sesión y te dejó en la página principal? Vuelve a dar clic en
-        "Ver link" y ahora sí abrirá el producto.
+        {tp.notaAmazon}
       </small>
     {/if}
   {/if}
@@ -102,8 +96,8 @@
 
 <div class="pagina">
   <span class="etiqueta">{data.grupo.nombre}</span>
-  <h1>Hola, {data.yo.nombre}</h1>
-  <p class="sub">Este es tu link personal para el intercambio. No lo compartas.</p>
+  <h1>{tp.hola(data.yo.nombre)}</h1>
+  <p class="sub">{tp.sub}</p>
 
   {#if data.grupo.fecha || data.grupo.presupuesto}
     <div class="evento">
@@ -116,8 +110,8 @@
             </svg>
           </span>
           <div>
-            <span class="dato-etiqueta">Fecha del intercambio</span>
-            <strong>{formatearFecha(data.grupo.fecha)}</strong>
+            <span class="dato-etiqueta">{t.comun.fechaIntercambio}</span>
+            <strong>{formatearFecha(data.grupo.fecha, t)}</strong>
             {#if cuenta}<span class="dato-extra">{cuenta}</span>{/if}
           </div>
         </div>
@@ -131,9 +125,9 @@
             </svg>
           </span>
           <div>
-            <span class="dato-etiqueta">Presupuesto</span>
-            <strong>{formatearPresupuesto(data.grupo.presupuesto)}</strong>
-            <span class="dato-extra tenue">por regalo</span>
+            <span class="dato-etiqueta">{tp.presupuesto}</span>
+            <strong>{formatearPresupuesto(data.grupo.presupuesto, data.grupo.moneda, t)}</strong>
+            <span class="dato-extra tenue">{t.comun.porRegalo}</span>
           </div>
         </div>
       {/if}
@@ -143,9 +137,9 @@
   {#if !data.sorteo}
     <div class="card centro">
       <Regalo size={110} />
-      <h2>Todavía no hay sorteo</h2>
+      <h2>{tp.sinSorteo}</h2>
       <p class="tenue">
-        El organizador aún no sortea. Guarda este link: cuando esté listo, aquí verás a quién le regalas.
+        {tp.sinSorteoQue}
       </p>
     </div>
   {:else if !data.asignacion}
@@ -153,8 +147,7 @@
       <Regalo size={110} />
       <h2>{data.sorteo.nombre}</h2>
       <p class="tenue">
-        Te agregaron después del sorteo, así que todavía no tienes a nadie asignado. Pídele al
-        organizador que vuelva a sortear.
+        {tp.llegoTarde}
       </p>
     </div>
   {:else}
@@ -174,12 +167,12 @@
       </div>
       {#if revelado}
         <div class="resultado" in:fly={{ y: 24, duration: recienAbierto ? 500 : 0, delay: recienAbierto ? 250 : 0, easing: backOut }}>
-          <p class="tenue previa">Te toca regalarle a</p>
+          <p class="tenue previa">{tp.teToca}</p>
           <p class="nombre">{data.asignacion.recibe}</p>
-          <p class="tenue">Shhh… es secreto. 🤫</p>
+          <p class="tenue">{tp.secreto}</p>
         </div>
       {:else}
-        <p class="instruccion">Tu regalo está listo. Ábrelo cuando nadie esté viendo tu pantalla.</p>
+        <p class="instruccion">{tp.listo}</p>
         <form
           method="POST"
           action="?/ver"
@@ -193,7 +186,7 @@
             };
           }}
         >
-          <button class="btn btn-primario btn-bloque btn-seguir" type="submit">Ver a quién le regalo</button>
+          <button class="btn btn-primario btn-bloque btn-seguir" type="submit">{tp.ver}</button>
         </form>
       {/if}
     </div>
@@ -203,12 +196,11 @@
   {#if data.preguntasParaMi.length > 0}
     <div class="card card-preguntas">
       <h2>
-        Preguntas de quien te regala
-        {#if sinResponder > 0}<span class="chip chip-aviso">{sinResponder} sin responder</span>{/if}
+        {tp.preguntasParaMi}
+        {#if sinResponder > 0}<span class="chip chip-aviso">{tp.sinResponder(sinResponder)}</span>{/if}
       </h2>
       <p class="tenue">
-        Quien te regala quiere atinarle. No sabrás quién es, y tus respuestas solo las verá esa
-        persona.
+        {tp.preguntasQue}
       </p>
       <ul class="lista preguntas">
         {#each data.preguntasParaMi as p (p.id)}
@@ -235,14 +227,14 @@
                 <input
                   name="respuesta"
                   class="input"
-                  placeholder="Tu respuesta"
+                  placeholder={tp.tuRespuesta}
                   maxlength="300"
                   autocomplete="off"
-                  aria-label="Respuesta a: {p.texto}"
+                  aria-label={tp.respuestaA(p.texto)}
                   defaultValue={p.respuesta ?? ''}
                 />
                 <button class="btn {p.respuesta ? 'btn-contorno' : ''}" type="submit">
-                  {respondida === p.id ? '¡Listo!' : p.respuesta ? 'Cambiar' : 'Responder'}
+                  {respondida === p.id ? tp.listoCorto : p.respuesta ? tp.cambiar : tp.responder}
                 </button>
               </form>
             </div>
@@ -255,10 +247,10 @@
   <!-- Lo que quiere quien me tocó: solo después de destapar -->
   {#if revelado && data.asignacion?.visto}
     <div class="card">
-      <h2>Lo que le gustaría a {data.asignacion.recibe}</h2>
+      <h2>{tp.leGustaria(data.asignacion.recibe)}</h2>
       {#if data.deseosDeQuienMeToco.length === 0}
         <p class="tenue sin-margen">
-          Todavía no anota nada en su lista de deseos. Vuelve a abrir tu link más adelante.
+          {tp.sinDeseos}
         </p>
       {:else}
         <ul class="lista deseos">
@@ -278,9 +270,9 @@
   <!-- Preguntas anónimas que le hago a quien me tocó -->
   {#if revelado && data.asignacion?.visto}
     <div class="card">
-      <h2>Pregúntale a {data.asignacion.recibe}</h2>
+      <h2>{tp.preguntale(data.asignacion.recibe)}</h2>
       <p class="tenue">
-        ¿Tienes dudas para su regalo? Pregúntale aquí: {data.asignacion.recibe} no sabrá que eres tú.
+        {tp.preguntaleQue(data.asignacion.recibe)}
       </p>
       {#if form?.errorPregunta}
         <div class="aviso aviso-error">{form.errorPregunta}</div>
@@ -297,14 +289,14 @@
           <input
             name="texto"
             class="input"
-            placeholder="Escribe tu pregunta…"
+            placeholder={tp.escribePregunta}
             maxlength="200"
             required
             autocomplete="off"
-            aria-label="Pregunta"
+            aria-label={tp.pregunta}
             bind:value={nuevaPregunta}
           />
-          <button class="btn" type="submit">Preguntar</button>
+          <button class="btn" type="submit">{tp.preguntar}</button>
         </form>
       {/if}
       {#if data.misPreguntas.length > 0}
@@ -316,12 +308,12 @@
                 {#if p.respuesta}
                   <p class="respuesta"><span>{data.asignacion.recibe}:</span> {p.respuesta}</p>
                 {:else}
-                  <p class="sin-respuesta">Aún no responde</p>
+                  <p class="sin-respuesta">{tp.noResponde}</p>
                 {/if}
               </div>
               <form method="POST" action="?/quitarPregunta" use:enhance>
                 <input type="hidden" name="id" value={p.id} />
-                <button class="btn-quitar" type="submit">Quitar</button>
+                <button class="btn-quitar" type="submit">{t.comun.quitar}</button>
               </form>
             </li>
           {/each}
@@ -332,19 +324,18 @@
 
   <!-- Mi lista de deseos -->
   <div class="card">
-    <h2>Mi lista de deseos <span class="chip chip-azul">{data.misDeseos.length}</span></h2>
+    <h2>{tp.miLista} <span class="chip chip-azul">{data.misDeseos.length}</span></h2>
     <p class="tenue">
-      Ayuda a quien te regala: anota ideas de lo que te gustaría. Solo las ve la persona a la que le
-      tocaste.
+      {tp.miListaQue}
     </p>
     {#if form?.errorDeseo}
       <div class="aviso aviso-error">{form.errorDeseo}</div>
     {/if}
     {#if data.misDeseos.length < data.maxDeseos}
       <form method="POST" action="?/agregarDeseo" use:enhance class="deseo-form">
-        <input name="texto" class="input" placeholder="Un libro, calcetines divertidos…" maxlength="200" required autocomplete="off" aria-label="Deseo" />
-        <input name="url" class="input" placeholder="Link (opcional)" maxlength="500" autocomplete="off" inputmode="url" aria-label="Link opcional" />
-        <button class="btn" type="submit">Agregar</button>
+        <input name="texto" class="input" placeholder={tp.ejemploDeseo} maxlength="200" required autocomplete="off" aria-label={tp.deseo} />
+        <input name="url" class="input" placeholder={tp.link} maxlength="500" autocomplete="off" inputmode="url" aria-label={tp.link} />
+        <button class="btn" type="submit">{t.comun.agregar}</button>
       </form>
     {/if}
     {#if data.misDeseos.length > 0}
@@ -357,7 +348,7 @@
             </span>
             <form method="POST" action="?/quitarDeseo" use:enhance>
               <input type="hidden" name="id" value={d.id} />
-              <button class="btn-quitar" type="submit">Quitar</button>
+              <button class="btn-quitar" type="submit">{t.comun.quitar}</button>
             </form>
           </li>
         {/each}
@@ -366,7 +357,7 @@
   </div>
 
   <div class="card">
-    <h2>Participan <span class="chip chip-azul">{data.companeros.length}</span></h2>
+    <h2>{tp.participan} <span class="chip chip-azul">{data.companeros.length}</span></h2>
     <ul class="companeros">
       {#each data.companeros as n, i (i)}
         <li>

@@ -5,14 +5,17 @@
   // para no pisar lo que la persona está eligiendo.
   import { tick, untrack } from 'svelte';
   import { fly } from 'svelte/transition';
-  import { DIAS, MESES, formatearFecha } from '$lib/detalles';
+  import { textos } from '$lib/i18n/actual';
+  import { formatearFecha, mayuscula } from '$lib/detalles';
 
   let {
     id,
     name,
-    valor = null,
-    placeholder = 'Elige una fecha'
-  }: { id: string; name: string; valor?: string | null; placeholder?: string } = $props();
+    valor = null
+  }: { id: string; name: string; valor?: string | null } = $props();
+
+  const t = $derived(textos());
+  const f = $derived(t.fechas);
 
   let fecha = $state(untrack(() => valor ?? ''));
   let tocado = false;
@@ -45,10 +48,11 @@
     return new Date(a, m - 1, d);
   };
 
-  const ETIQUETAS = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
+  // Los días de la semana empezando por el que se acostumbra en cada idioma
+  const etiquetas = $derived(f.diasCortos.map((_, i) => f.diasCortos[(i + f.semanaDesde) % 7]));
 
   const celdas = $derived.by(() => {
-    const huecos = (new Date(anio, mes, 1).getDay() + 6) % 7; // semana empieza en lunes
+    const huecos = (new Date(anio, mes, 1).getDay() - f.semanaDesde + 7) % 7;
     const total = new Date(anio, mes + 1, 0).getDate();
     const lista: (string | null)[] = Array(huecos).fill(null);
     for (let d = 1; d <= total; d++) lista.push(`${anio}-${dos(mes + 1)}-${dos(d)}`);
@@ -140,7 +144,7 @@
 
   const etiquetaDia = (iso: string) => {
     const d = deIso(iso);
-    return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+    return f.larga(f.dias[d.getDay()], d.getDate(), f.meses[d.getMonth()], d.getFullYear());
   };
 </script>
 
@@ -159,7 +163,7 @@
     aria-expanded={abierto}
     onclick={() => (abierto ? cerrar() : abrir())}
   >
-    <span>{fecha ? formatearFecha(fecha) : placeholder}</span>
+    <span>{fecha ? formatearFecha(fecha, t) : t.calendario.elige}</span>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
@@ -167,19 +171,19 @@
   </button>
 
   {#if abierto}
-    <div class="calendario" role="dialog" aria-label="Elegir fecha" transition:fly={{ y: -6, duration: 140 }}>
+    <div class="calendario" role="dialog" aria-label={t.calendario.elegir} transition:fly={{ y: -6, duration: 140 }}>
       <div class="cal-cabeza">
-        <button type="button" class="cal-flecha" onclick={() => cambiarMes(-1)} disabled={!puedeAtras} aria-label="Mes anterior">
+        <button type="button" class="cal-flecha" onclick={() => cambiarMes(-1)} disabled={!puedeAtras} aria-label={t.calendario.anterior}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        <strong aria-live="polite">{MESES[mes][0].toUpperCase() + MESES[mes].slice(1)} {anio}</strong>
-        <button type="button" class="cal-flecha" onclick={() => cambiarMes(1)} aria-label="Mes siguiente">
+        <strong aria-live="polite">{mayuscula(f.meses[mes])} {anio}</strong>
+        <button type="button" class="cal-flecha" onclick={() => cambiarMes(1)} aria-label={t.calendario.siguiente}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
 
       <div class="cal-semana" aria-hidden="true">
-        {#each ETIQUETAS as e (e)}<span>{e}</span>{/each}
+        {#each etiquetas as e (e)}<span>{e}</span>{/each}
       </div>
 
       <div class="cal-dias" role="grid" tabindex="-1" bind:this={rejilla}>
@@ -207,9 +211,9 @@
       </div>
 
       <div class="cal-pie">
-        <button type="button" class="cal-texto" onclick={() => elegir(hoy)}>Hoy</button>
+        <button type="button" class="cal-texto" onclick={() => elegir(hoy)}>{t.calendario.hoy}</button>
         {#if fecha}
-          <button type="button" class="cal-texto cal-quitar" onclick={quitar}>Quitar fecha</button>
+          <button type="button" class="cal-texto cal-quitar" onclick={quitar}>{t.calendario.quitar}</button>
         {/if}
       </div>
     </div>
@@ -221,6 +225,7 @@
     position: relative;
   }
   .disparador {
+    padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
