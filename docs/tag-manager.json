@@ -1,0 +1,129 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-16 22:30:00",
+  "containerVersion": {
+    "path": "accounts/6000000000/containers/200000000/versions/0",
+    "accountId": "6000000000",
+    "containerId": "200000000",
+    "containerVersionId": "0",
+    "container": {
+      "path": "accounts/6000000000/containers/200000000",
+      "accountId": "6000000000",
+      "containerId": "200000000",
+      "name": "intercamb.io",
+      "publicId": "GTM-XXXXXXX",
+      "usageContext": ["WEB"],
+      "fingerprint": "1797460200000",
+      "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/6000000000/containers/200000000/workspaces?apiLink=container",
+      "features": {
+        "supportUserPermissions": true,
+        "supportEnvironments": true,
+        "supportWorkspaces": true,
+        "supportGtagConfigs": false,
+        "supportBuiltInVariables": true,
+        "supportClients": false,
+        "supportFolders": true,
+        "supportTags": true,
+        "supportTemplates": true,
+        "supportTriggers": true,
+        "supportVariables": true,
+        "supportVersions": true,
+        "supportZones": true,
+        "supportTransformations": false
+      },
+      "tagIds": ["GTM-XXXXXXX"]
+    },
+    "tag": [
+      {
+        "accountId": "6000000000",
+        "containerId": "200000000",
+        "tagId": "3",
+        "name": "Analytics intercamb.io",
+        "type": "googtag",
+        "parameter": [
+          { "type": "TEMPLATE", "key": "tagId", "value": "{{ID de Analytics}}" }
+        ],
+        "fingerprint": "1797460200001",
+        "firingTriggerId": ["2147479573"],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": { "type": "MAP" },
+        "consentSettings": { "consentStatus": "NOT_SET" }
+      },
+      {
+        "accountId": "6000000000",
+        "containerId": "200000000",
+        "tagId": "4",
+        "name": "Conversion Linker",
+        "type": "gclidw",
+        "parameter": [
+          { "type": "BOOLEAN", "key": "enableCrossDomain", "value": "false" },
+          { "type": "BOOLEAN", "key": "enableUrlPassthrough", "value": "false" },
+          { "type": "BOOLEAN", "key": "enableCookieOverrides", "value": "false" }
+        ],
+        "fingerprint": "1797460200002",
+        "firingTriggerId": ["2147479553"],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": { "type": "MAP" },
+        "consentSettings": { "consentStatus": "NOT_SET" }
+      },
+      {
+        "accountId": "6000000000",
+        "containerId": "200000000",
+        "tagId": "6",
+        "name": "GA4 - grupo_creado",
+        "type": "gaawe",
+        "parameter": [
+          { "type": "BOOLEAN", "key": "sendEcommerceData", "value": "false" },
+          { "type": "BOOLEAN", "key": "enhancedUserId", "value": "false" },
+          { "type": "TEMPLATE", "key": "eventName", "value": "grupo_creado" },
+          { "type": "TEMPLATE", "key": "measurementIdOverride", "value": "{{ID de Analytics}}" }
+        ],
+        "fingerprint": "1797460200003",
+        "firingTriggerId": ["5"],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": { "type": "MAP" },
+        "consentSettings": { "consentStatus": "NOT_SET" }
+      }
+    ],
+    "trigger": [
+      {
+        "accountId": "6000000000",
+        "containerId": "200000000",
+        "triggerId": "5",
+        "name": "Evento grupo_creado",
+        "type": "CUSTOM_EVENT",
+        "customEventFilter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              { "type": "TEMPLATE", "key": "arg0", "value": "{{_event}}" },
+              { "type": "TEMPLATE", "key": "arg1", "value": "grupo_creado" }
+            ]
+          }
+        ],
+        "fingerprint": "1797460200004"
+      }
+    ],
+    "variable": [
+      {
+        "accountId": "6000000000",
+        "containerId": "200000000",
+        "variableId": "7",
+        "name": "ID de Analytics",
+        "type": "c",
+        "parameter": [{ "type": "TEMPLATE", "key": "value", "value": "G-XXXXXXXXXX" }],
+        "fingerprint": "1797460200005",
+        "formatValue": {}
+      }
+    ],
+    "builtInVariable": [
+      { "accountId": "6000000000", "containerId": "200000000", "type": "PAGE_URL", "name": "Page URL" },
+      { "accountId": "6000000000", "containerId": "200000000", "type": "PAGE_HOSTNAME", "name": "Page Hostname" },
+      { "accountId": "6000000000", "containerId": "200000000", "type": "PAGE_PATH", "name": "Page Path" },
+      { "accountId": "6000000000", "containerId": "200000000", "type": "REFERRER", "name": "Referrer" },
+      { "accountId": "6000000000", "containerId": "200000000", "type": "EVENT", "name": "Event" }
+    ],
+    "fingerprint": "1797460200006",
+    "tagManagerUrl": "https://tagmanager.google.com/#/versions/accounts/6000000000/containers/200000000/versions/0?apiLink=version"
+  }
+}

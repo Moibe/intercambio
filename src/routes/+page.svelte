@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
+  import { medir } from '$lib/analitica';
   import { ruta } from '$lib/i18n/idiomas';
   import Regalo from '$lib/Regalo.svelte';
   import Seo from '$lib/Seo.svelte';
@@ -8,7 +9,13 @@
   let { data, form }: { data: PageData; form: ActionData } = $props();
 
   const t = $derived(data.t);
+
+  // El botón se apaga mientras se crea, para que un doble clic no haga dos grupos. Si después
+  // alguien regresa con "atrás", el navegador puede traer esta página tal como se quedó: se prende.
+  let creando = $state(false);
 </script>
+
+<svelte:window onpageshow={() => (creando = false)} />
 
 <Seo pagina="inicio" titulo={t.seo.inicioTitulo} descripcion={t.seo.inicioDescripcion} />
 
@@ -36,7 +43,18 @@
       {#if form?.error}
         <div class="aviso aviso-error">{form.error}</div>
       {/if}
-      <form method="POST" action="?/crear" use:enhance>
+      <form
+        method="POST"
+        action="?/crear"
+        use:enhance={() => {
+          creando = true;
+          return async ({ result, update }) => {
+            if (result.type === 'redirect') await medir('grupo_creado');
+            else creando = false;
+            await update();
+          };
+        }}
+      >
         <div class="campo">
           <label for="nombre">{t.inicio.nombreGrupo}</label>
           <input
@@ -62,7 +80,9 @@
           />
         </div>
         <p class="tenue nota">{t.inicio.nota}</p>
-        <button class="btn btn-primario btn-bloque btn-seguir" type="submit">{t.inicio.comenzar}</button>
+        <button class="btn btn-primario btn-bloque btn-seguir" type="submit" disabled={creando}>
+          {t.inicio.comenzar}
+        </button>
       </form>
     </div>
   </section>

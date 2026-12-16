@@ -115,6 +115,30 @@ export const en: Textos = {
     fechaIntercambio: 'Exchange date'
   },
 
+  cookies: {
+    titulo: 'Your privacy and cookies',
+    texto:
+      'With your permission, Google uses cookies and data about your visit to measure how this page is used and whether our ads work. If you accept advertising, they are also used to personalize ads. You can change this at any time at the bottom of the page. **None of this is used on personal links or in the organizer panel.**',
+    google: 'How Google uses your data',
+    politica: 'Privacy policy',
+    aceptar: 'Accept all',
+    rechazar: 'Reject all',
+    configurar: 'Customize',
+    guardar: 'Save my choices',
+    cerrar: 'Close',
+    preferencias: 'Cookie preferences',
+    siempre: 'Always on',
+    necesarias: ['Necessary', 'They remember your language and what you choose here. They cannot be turned off.'],
+    analitica: [
+      'Analytics',
+      'Google Analytics: which pages are opened, from which country and device, and whether a group was created (no names).'
+    ],
+    publicidad: [
+      'Advertising',
+      'Google Ads: whether you came from an ad and then created a group. Google may use this to personalize the ads you see.'
+    ]
+  },
+
   calendario: {
     elige: 'Pick a date',
     elegir: 'Choose a date',

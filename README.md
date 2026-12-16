@@ -19,4 +19,24 @@ Idiomas: español, inglés, francés, portugués y alemán. Los textos están en
 forma de los demás y `npm run check` avisa si falta alguno); `idiomas.ts` explica cómo agregar otro. Las imágenes
 para compartir (`static/og/`) se regeneran con `node scripts/og.mjs`.
 
+## Google Analytics y Google Ads
+
+Los dos van por Tag Manager. El contenedor es `GTM_ID`, en `src/lib/analitica.ts`; vacío, no se carga nada de Google ni
+sale el aviso de cookies.
+
+- **Solo en las páginas públicas** (inicio, cómo funciona, privacidad). En los links personales y en el panel nunca: ahí
+  la dirección es la llave y el título lleva nombres, y Google recibe las dos cosas de cada página donde está. Por eso
+  entre unas y otras se carga la página completa (`+layout.svelte`).
+- **Qué se mide:** las visitas y un evento, `grupo_creado`, que es la conversión que Google Ads importa de Analytics. Para
+  medir algo más: `medir('nombre')` en una página pública y, en Tag Manager, un activador y una etiqueta como los de
+  `grupo_creado`.
+- **Permiso:** en la Unión Europea, el Reino Unido y Suiza (según la zona horaria) nada se carga hasta que la persona lo
+  permite en el aviso (`Cookies.svelte`, con las reglas en `consentimiento.ts`). En los demás países se carga de entrada.
+  En todos se puede cambiar desde el pie.
+- **Contenedor:** `docs/tag-manager.json` se importa en Tag Manager (Administrador → Importar contenedor). Después hay que
+  poner el `G-…` en la variable "ID de Analytics" y publicar.
+- **Política de privacidad:** una por idioma en `src/lib/server/privacidad/`. Existe solo si el `.env` tiene
+  `PRIVACY_CONTACT_EMAIL`. Si cambia lo que se guarda o las cookies que hay, se corrige ahí.
+- En local el aviso funciona igual, pero Google solo se carga en `intercamb.io`.
+
 Deploy: push a `main` → GitHub Action → droplet (pm2 `intercambio`, nginx `intercamb.io`; `intercambio.moibe.me` redirige ahí).

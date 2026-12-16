@@ -118,6 +118,31 @@ export const es = {
     fechaIntercambio: 'Fecha del intercambio'
   },
 
+  // Aviso de cookies (Cookies.svelte) y links del pie. Cada tipo: [nombre, qué hace].
+  cookies: {
+    titulo: 'Tu privacidad y las cookies',
+    texto:
+      'Con tu permiso, Google usa cookies y datos de tu visita para medir cómo se usa esta página y si nuestros anuncios funcionan. Si aceptas la publicidad, también para personalizar anuncios. Puedes cambiarlo cuando quieras al pie de la página. **En los links personales y en el panel del organizador no hay nada de esto.**',
+    google: 'Cómo usa Google tus datos',
+    politica: 'Política de privacidad',
+    aceptar: 'Aceptar todo',
+    rechazar: 'Rechazar todo',
+    configurar: 'Configurar',
+    guardar: 'Guardar mi elección',
+    cerrar: 'Cerrar',
+    preferencias: 'Preferencias de cookies',
+    siempre: 'Siempre activas',
+    necesarias: ['Necesarias', 'Recuerdan tu idioma y lo que elijas aquí. No se pueden desactivar.'],
+    analitica: [
+      'Analítica',
+      'Google Analytics: qué páginas se abren, desde qué país y con qué aparato, y si se creó un grupo (sin nombres).'
+    ],
+    publicidad: [
+      'Publicidad',
+      'Google Ads: si llegaste por un anuncio y si después creaste un grupo. Google puede usarlo para personalizar los anuncios que ves.'
+    ]
+  },
+
   calendario: {
     elige: 'Elige una fecha',
     elegir: 'Elegir fecha',

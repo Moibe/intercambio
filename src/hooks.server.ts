@@ -1,4 +1,5 @@
-import { redirect, type Handle } from '@sveltejs/kit';
+import { redirect, type Handle, type RequestEvent } from '@sveltejs/kit';
+import { COOKIE as CONSENTIMIENTO, comoTexto, leerEleccion, segundosRestantes } from '$lib/consentimiento';
 import { cargarTextos, esIdioma, paginaPublica, ruta } from '$lib/i18n/idiomas';
 import { elegirIdioma, guardarIdioma, idiomaPreferido } from '$lib/server/idioma';
 import { estaBloqueada, ipDe, registrarFallo } from '$lib/server/intentos';
@@ -9,6 +10,8 @@ import { esSuper } from '$lib/server/super';
 //    El bloqueo lo aplican las páginas de /p y /g con error 429, para que se vea la página de error.
 // 3) Los links personales y /super no deben salir en buscadores. Va en encabezado y no en
 //    robots.txt: ese archivo es público (anunciaría /super) y bloquear ahí impide leer el noindex.
+//    Tampoco le dicen su dirección completa a la página que sigue (en las públicas está Google).
+//    No usar 'no-referrer': con eso los formularios mandan Origin: null y SvelteKit los rechaza.
 // 4) Decide el idioma de la visita y carga sus textos en locals.t.
 export const handle: Handle = async ({ event, resolve }) => {
 	const { url, request, isDataRequest } = event;
@@ -36,6 +39,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			const preferido = idiomaPreferido(event);
 			if (preferido && preferido !== 'es') redirect(302, ruta(preferido, 'inicio') + url.search);
 		}
+		if (!isDataRequest) renovarConsentimiento(event);
 	}
 
 	event.locals.idioma = elegirIdioma(event);
@@ -51,9 +55,24 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (url.pathname === '/') res.headers.append('Vary', 'Accept-Language, Cookie');
 	if (/^\/(p|g|super)(\/|$)/.test(url.pathname)) {
 		res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+		res.headers.set('Referrer-Policy', 'strict-origin');
 	}
 	return res;
 };
+
+// Lo elegido en el aviso de cookies lo guarda el navegador, y Safari borra a los 7 días las cookies
+// que pone una página. Si la pone el servidor dura completa, así que aquí se vuelve a poner igual.
+function renovarConsentimiento({ cookies, url }: RequestEvent) {
+	const eleccion = leerEleccion(cookies.get(CONSENTIMIENTO));
+	if (!eleccion) return;
+	cookies.set(CONSENTIMIENTO, comoTexto(eleccion, eleccion.fecha), {
+		path: '/',
+		maxAge: segundosRestantes(eleccion.fecha),
+		httpOnly: false,
+		sameSite: 'lax',
+		secure: url.protocol === 'https:'
+	});
+}
 
 const atender: Handle = async ({ event, resolve }) => {
 	event.locals.esSuper = esSuper(event.cookies);

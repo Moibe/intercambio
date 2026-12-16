@@ -1,7 +1,8 @@
 // Idiomas de la app, sus direcciones y cómo se escoge uno.
 //
-// - Páginas públicas (inicio, cómo funciona): el idioma va en la dirección (/, /en, /fr, /pt, /de)
-//   para que los buscadores las encuentren por separado. Español no lleva prefijo.
+// - Páginas públicas (inicio, cómo funciona, privacidad): el idioma va en la dirección (/, /en, /fr,
+//   /pt, /de) para que los buscadores las encuentren por separado. Español no lleva prefijo. Son las
+//   únicas donde se carga Google (ver $lib/analitica.ts).
 // - Links personales (/p, /g): la dirección es la misma para todos; el idioma sale de la cookie,
 //   del navegador o del idioma con que se creó el grupo (ver hooks.server.ts).
 //
@@ -34,20 +35,24 @@ export const esIdioma = (x: unknown): x is Idioma => (IDIOMAS as readonly unknow
 
 // ---------- Direcciones ----------
 
-export type Pagina = 'inicio' | 'como';
+export type Pagina = 'inicio' | 'como' | 'privacidad';
 
 // Ruta real dentro de src/routes
-const INTERNA: Record<Pagina, string> = { inicio: '/', como: '/como-funciona' };
-
-const SLUGS: Record<Idioma, Record<Pagina, string>> = {
-  es: { inicio: '', como: 'como-funciona' },
-  en: { inicio: '', como: 'how-it-works' },
-  fr: { inicio: '', como: 'comment-ca-marche' },
-  pt: { inicio: '', como: 'como-funciona' },
-  de: { inicio: '', como: 'so-funktioniert-es' }
+const INTERNA: Record<Pagina, string> = {
+  inicio: '/',
+  como: '/como-funciona',
+  privacidad: '/privacidad'
 };
 
-export const PAGINAS: Pagina[] = ['inicio', 'como'];
+const SLUGS: Record<Idioma, Record<Pagina, string>> = {
+  es: { inicio: '', como: 'como-funciona', privacidad: 'privacidad' },
+  en: { inicio: '', como: 'how-it-works', privacidad: 'privacy' },
+  fr: { inicio: '', como: 'comment-ca-marche', privacidad: 'confidentialite' },
+  pt: { inicio: '', como: 'como-funciona', privacidad: 'privacidade' },
+  de: { inicio: '', como: 'so-funktioniert-es', privacidad: 'datenschutz' }
+};
+
+export const PAGINAS: Pagina[] = ['inicio', 'como', 'privacidad'];
 
 export function ruta(idioma: Idioma, pagina: Pagina): string {
   const partes = [idioma === 'es' ? '' : idioma, SLUGS[idioma][pagina]].filter(Boolean);

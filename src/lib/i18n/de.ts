@@ -120,6 +120,30 @@ export const de: Textos = {
     fechaIntercambio: 'Datum der Bescherung'
   },
 
+  cookies: {
+    titulo: 'Deine Privatsphäre und Cookies',
+    texto:
+      'Mit deiner Einwilligung nutzt Google Cookies und Daten zu deinem Besuch, um zu messen, wie diese Seite genutzt wird und ob unsere Anzeigen funktionieren. Wenn du Werbung erlaubst, werden damit auch Anzeigen personalisiert. Du kannst das jederzeit unten auf der Seite ändern. **Bei den persönlichen Links und beim Organisationslink gibt es nichts davon.**',
+    google: 'Wie Google deine Daten verwendet',
+    politica: 'Datenschutzerklärung',
+    aceptar: 'Alle akzeptieren',
+    rechazar: 'Alle ablehnen',
+    configurar: 'Anpassen',
+    guardar: 'Auswahl speichern',
+    cerrar: 'Schließen',
+    preferencias: 'Cookie-Einstellungen',
+    siempre: 'Immer aktiv',
+    necesarias: ['Notwendig', 'Sie merken sich deine Sprache und deine Auswahl hier. Sie lassen sich nicht abschalten.'],
+    analitica: [
+      'Analyse',
+      'Google Analytics: welche Seiten geöffnet werden, aus welchem Land und mit welchem Gerät, und ob eine Gruppe erstellt wurde (ohne Namen).'
+    ],
+    publicidad: [
+      'Werbung',
+      'Google Ads: ob du über eine Anzeige gekommen bist und danach eine Gruppe erstellt hast. Google kann das nutzen, um die Anzeigen zu personalisieren, die du siehst.'
+    ]
+  },
+
   calendario: {
     elige: 'Datum wählen',
     elegir: 'Datum wählen',

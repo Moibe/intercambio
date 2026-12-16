@@ -1,9 +1,11 @@
 import { IDIOMAS, PAGINAS, ruta } from '$lib/i18n/idiomas';
+import { contacto } from '$lib/server/contacto';
 import type { RequestHandler } from './$types';
 
 // Solo las páginas públicas, cada una con sus versiones en los demás idiomas. Nunca /p, /g ni /super.
 export const GET: RequestHandler = ({ url }) => {
-	const entradas = PAGINAS.flatMap((pagina) => {
+	const paginas = PAGINAS.filter((p) => p !== 'privacidad' || contacto());
+	const entradas = paginas.flatMap((pagina) => {
 		const versiones = [
 			...IDIOMAS.map((i) => ({ hreflang: i as string, href: url.origin + ruta(i, pagina) })),
 			{ hreflang: 'x-default', href: url.origin + ruta('es', pagina) }
