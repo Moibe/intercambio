@@ -1,4 +1,7 @@
-import { sqliteTable, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, sqliteTable, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+
+// SQLite no indexa solo las llaves foráneas: sin los index() de abajo cada visita recorre la tabla
+// completa, y al borrar un grupo la cascada también. Toda columna nueva con references() lleva el suyo.
 
 // Un grupo = una familia, una oficina, un grupo de amigos... El organizador entra con su adminToken.
 export const grupos = sqliteTable('grupos', {
@@ -21,17 +24,21 @@ export const grupos = sqliteTable('grupos', {
 });
 
 // Cada miembro tiene su propio link (token). Sin contraseñas.
-export const miembros = sqliteTable('miembros', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	grupoId: integer('grupo_id')
-		.notNull()
-		.references(() => grupos.id, { onDelete: 'cascade' }),
-	nombre: text('nombre').notNull(),
-	token: text('token').notNull().unique(),
-	creado: integer('creado', { mode: 'timestamp' })
-		.notNull()
-		.$defaultFn(() => new Date())
-});
+export const miembros = sqliteTable(
+	'miembros',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		grupoId: integer('grupo_id')
+			.notNull()
+			.references(() => grupos.id, { onDelete: 'cascade' }),
+		nombre: text('nombre').notNull(),
+		token: text('token').notNull().unique(),
+		creado: integer('creado', { mode: 'timestamp' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(t) => [index('miembros_grupo_idx').on(t.grupoId)]
+);
 
 // Exclusión dirigida: `miembroId` NO puede regalarle a `excluidoId`.
 // Para "pareja" se crean las dos direcciones.
@@ -49,23 +56,31 @@ export const exclusiones = sqliteTable(
 			.notNull()
 			.references(() => miembros.id, { onDelete: 'cascade' })
 	},
-	(t) => [uniqueIndex('exclusiones_unq').on(t.miembroId, t.excluidoId)]
+	(t) => [
+		uniqueIndex('exclusiones_unq').on(t.miembroId, t.excluidoId),
+		index('exclusiones_grupo_idx').on(t.grupoId),
+		index('exclusiones_excluido_idx').on(t.excluidoId)
+	]
 );
 
 // Un sorteo = un intercambio concreto (Navidad 2026, Navidad 2027...). El grupo
 // acumula sorteos y el siguiente evita repetir a quien te tocó en el anterior.
-export const sorteos = sqliteTable('sorteos', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	grupoId: integer('grupo_id')
-		.notNull()
-		.references(() => grupos.id, { onDelete: 'cascade' }),
-	nombre: text('nombre').notNull(),
-	// true si el sorteo se pudo hacer respetando "no repetir el año pasado"
-	sinRepetir: integer('sin_repetir', { mode: 'boolean' }).notNull().default(true),
-	creado: integer('creado', { mode: 'timestamp' })
-		.notNull()
-		.$defaultFn(() => new Date())
-});
+export const sorteos = sqliteTable(
+	'sorteos',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		grupoId: integer('grupo_id')
+			.notNull()
+			.references(() => grupos.id, { onDelete: 'cascade' }),
+		nombre: text('nombre').notNull(),
+		// true si el sorteo se pudo hacer respetando "no repetir el año pasado"
+		sinRepetir: integer('sin_repetir', { mode: 'boolean' }).notNull().default(true),
+		creado: integer('creado', { mode: 'timestamp' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(t) => [index('sorteos_grupo_idx').on(t.grupoId)]
+);
 
 export const asignaciones = sqliteTable(
 	'asignaciones',
@@ -83,37 +98,49 @@ export const asignaciones = sqliteTable(
 		// cuándo el participante abrió su resultado (null = aún no lo ve)
 		visto: integer('visto', { mode: 'timestamp' })
 	},
-	(t) => [uniqueIndex('asignaciones_unq').on(t.sorteoId, t.daId)]
+	(t) => [
+		uniqueIndex('asignaciones_unq').on(t.sorteoId, t.daId),
+		index('asignaciones_da_idx').on(t.daId),
+		index('asignaciones_recibe_idx').on(t.recibeId)
+	]
 );
 
 // Lista de deseos de cada participante. Es de la persona (no de un sorteo): la va
 // ajustando y sirve año con año. La ve quien le regala, después de destapar.
-export const deseos = sqliteTable('deseos', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	miembroId: integer('miembro_id')
-		.notNull()
-		.references(() => miembros.id, { onDelete: 'cascade' }),
-	texto: text('texto').notNull(),
-	url: text('url'),
-	creado: integer('creado', { mode: 'timestamp' })
-		.notNull()
-		.$defaultFn(() => new Date())
-});
+export const deseos = sqliteTable(
+	'deseos',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		miembroId: integer('miembro_id')
+			.notNull()
+			.references(() => miembros.id, { onDelete: 'cascade' }),
+		texto: text('texto').notNull(),
+		url: text('url'),
+		creado: integer('creado', { mode: 'timestamp' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(t) => [index('deseos_miembro_idx').on(t.miembroId)]
+);
 
 // Preguntas anónimas: quien regala le pregunta algo a quien le tocó ("¿qué talla eres?"),
 // sin que sepa quién pregunta. Van amarradas a la asignación, así que si se vuelve a sortear
 // (o se borra el sorteo) desaparecen con ella: nunca le llegan a alguien que ya no le regala.
-export const preguntas = sqliteTable('preguntas', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	asignacionId: integer('asignacion_id')
-		.notNull()
-		.references(() => asignaciones.id, { onDelete: 'cascade' }),
-	texto: text('texto').notNull(),
-	respuesta: text('respuesta'),
-	creado: integer('creado', { mode: 'timestamp' })
-		.notNull()
-		.$defaultFn(() => new Date())
-});
+export const preguntas = sqliteTable(
+	'preguntas',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		asignacionId: integer('asignacion_id')
+			.notNull()
+			.references(() => asignaciones.id, { onDelete: 'cascade' }),
+		texto: text('texto').notNull(),
+		respuesta: text('respuesta'),
+		creado: integer('creado', { mode: 'timestamp' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(t) => [index('preguntas_asignacion_idx').on(t.asignacionId)]
+);
 
 export type Grupo = typeof grupos.$inferSelect;
 export type Miembro = typeof miembros.$inferSelect;
