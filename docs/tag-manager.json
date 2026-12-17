@@ -111,7 +111,7 @@
         "variableId": "7",
         "name": "ID de Analytics",
         "type": "c",
-        "parameter": [{ "type": "TEMPLATE", "key": "value", "value": "G-XXXXXXXXXX" }],
+        "parameter": [{ "type": "TEMPLATE", "key": "value", "value": "G-T2XBJZTS2T" }],
         "fingerprint": "1797460200005",
         "formatValue": {}
       }

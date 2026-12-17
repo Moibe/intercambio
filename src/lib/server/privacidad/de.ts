@@ -87,8 +87,9 @@ export const de: Politica = {
     {
       titulo: 'Wie lange wir es speichern',
       texto: [
-        'Von allein wird nichts gelöscht: Dank des Verlaufs ziehst du im nächsten Jahr nicht wieder dieselbe Person. Gruppen, die nie ausgelost haben und seit mehr als 30 Tagen nicht genutzt wurden, können gelöscht werden.',
-        'Deine Wünsche und Fragen kannst du über deinen Link entfernen. Wer organisiert, kann in der Übersicht Personen entfernen und Auslosungen löschen. Wenn eine ganze Gruppe gelöscht werden soll, schreib uns.'
+        'Von deiner Gruppe wird nichts von allein gelöscht: Dank des Verlaufs ziehst du im nächsten Jahr nicht wieder dieselbe Person. Gruppen, die nie ausgelost haben und seit mehr als 30 Tagen nicht genutzt wurden, können gelöscht werden.',
+        'Deine Wünsche und Fragen kannst du über deinen Link entfernen. Wer organisiert, kann in der Übersicht Personen entfernen und Auslosungen löschen. Wenn eine ganze Gruppe gelöscht werden soll, schreib uns.',
+        'Google Analytics speichert die mit deinem Gerät verknüpften Daten bis zu 14 Monate nach deinem letzten Besuch. Die Gesamtzahlen in den Berichten, die niemanden identifizieren, bleiben erhalten.'
       ]
     },
     {

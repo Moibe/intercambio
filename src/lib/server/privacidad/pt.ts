@@ -87,8 +87,9 @@ export const pt: Politica = {
     {
       titulo: 'Por quanto tempo guardamos',
       texto: [
-        'Nada é apagado automaticamente: é o histórico do grupo que evita que você tire a mesma pessoa no ano seguinte. Os grupos que nunca sortearam e estão há mais de 30 dias sem uso podem ser apagados.',
-        'Você pode remover seus desejos e suas perguntas pelo seu link. Quem organiza pode remover participantes e excluir sorteios no painel. Para apagar um grupo inteiro, escreva para nós.'
+        'Nada do grupo é apagado automaticamente: é o histórico dele que evita que você tire a mesma pessoa no ano seguinte. Os grupos que nunca sortearam e estão há mais de 30 dias sem uso podem ser apagados.',
+        'Você pode remover seus desejos e suas perguntas pelo seu link. Quem organiza pode remover participantes e excluir sorteios no painel. Para apagar um grupo inteiro, escreva para nós.',
+        'O Google Analytics guarda os dados ligados ao seu aparelho por até 14 meses após a sua última visita. Os totais dos relatórios, que não identificam ninguém, permanecem.'
       ]
     },
     {

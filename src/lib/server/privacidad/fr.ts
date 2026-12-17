@@ -90,8 +90,9 @@ export const fr: Politica = {
     {
       titulo: 'Combien de temps nous les gardons',
       texto: [
-        `Rien n'est supprimé automatiquement${N}: c'est l'historique du groupe qui évite que tu retombes sur la même personne l'année suivante. Les groupes qui n'ont jamais fait de tirage et qui sont inutilisés depuis plus de 30 jours peuvent être supprimés.`,
-        'Tu peux retirer tes souhaits et tes questions depuis ton lien. La personne qui organise peut retirer des participants et supprimer des tirages depuis son espace. Pour supprimer un groupe entier, écris-nous.'
+        `Rien de ton groupe n'est supprimé automatiquement${N}: c'est son historique qui évite que tu retombes sur la même personne l'année suivante. Les groupes qui n'ont jamais fait de tirage et qui sont inutilisés depuis plus de 30 jours peuvent être supprimés.`,
+        'Tu peux retirer tes souhaits et tes questions depuis ton lien. La personne qui organise peut retirer des participants et supprimer des tirages depuis son espace. Pour supprimer un groupe entier, écris-nous.',
+        "Google Analytics conserve les données liées à ton appareil jusqu'à 14 mois après ta dernière visite. Les totaux de ses rapports, qui n'identifient personne, sont gardés."
       ]
     },
     {

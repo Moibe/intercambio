@@ -33,8 +33,8 @@ sale el aviso de cookies.
 - **Permiso:** en la Unión Europea, el Reino Unido y Suiza (según la zona horaria) nada se carga hasta que la persona lo
   permite en el aviso (`Cookies.svelte`, con las reglas en `consentimiento.ts`). En los demás países se carga de entrada.
   En todos se puede cambiar desde el pie.
-- **Contenedor:** `docs/tag-manager.json` se importa en Tag Manager (Administrador → Importar contenedor). Después hay que
-  poner el `G-…` en la variable "ID de Analytics" y publicar.
+- **Contenedor:** `docs/tag-manager.json` se importa en Tag Manager (Administrador → Importar contenedor) y se
+  publica. Ya trae el `G-…` de la propiedad, en la variable "ID de Analytics".
 - **Política de privacidad:** una por idioma en `src/lib/server/privacidad/`. Existe solo si el `.env` tiene
   `PRIVACY_CONTACT_EMAIL`. Si cambia lo que se guarda o las cookies que hay, se corrige ahí.
 - En local el aviso funciona igual, pero Google solo se carga en `intercamb.io`.

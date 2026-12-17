@@ -87,8 +87,9 @@ export const en: Politica = {
     {
       titulo: 'How long we keep it',
       texto: [
-        "Nothing is deleted automatically: the group's history is what keeps you from drawing the same person the following year. Groups that never drew names and have not been used for more than 30 days may be deleted.",
-        'You can remove your wishes and your questions from your link. The organizer can remove participants and delete draws from their panel. To delete a whole group, write to us.'
+        "Nothing in your group is deleted automatically: its history is what keeps you from drawing the same person the following year. Groups that never drew names and have not been used for more than 30 days may be deleted.",
+        'You can remove your wishes and your questions from your link. The organizer can remove participants and delete draws from their panel. To delete a whole group, write to us.',
+        'Google Analytics keeps the data tied to your device for up to 14 months after your last visit. The totals in its reports, which do not identify anyone, are kept.'
       ]
     },
     {

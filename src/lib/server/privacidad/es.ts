@@ -101,8 +101,9 @@ export const es: Politica = {
     {
       titulo: 'Cuánto tiempo se guarda',
       texto: [
-        'Nada se borra solo: el historial del grupo es lo que evita que el siguiente año te toque la misma persona. Los grupos que nunca sortearon y llevan más de 30 días sin usarse se pueden borrar.',
-        'Puedes quitar tus deseos y tus preguntas desde tu link. El organizador puede quitar participantes y borrar sorteos desde su panel. Para borrar un grupo completo, escríbenos.'
+        'Del grupo no se borra nada solo: su historial es lo que evita que el siguiente año te toque la misma persona. Los grupos que nunca sortearon y llevan más de 30 días sin usarse se pueden borrar.',
+        'Puedes quitar tus deseos y tus preguntas desde tu link. El organizador puede quitar participantes y borrar sorteos desde su panel. Para borrar un grupo completo, escríbenos.',
+        'Google Analytics conserva los datos ligados a tu aparato hasta 14 meses después de tu última visita. Los totales de sus informes, que no identifican a nadie, se quedan.'
       ]
     },
     {
