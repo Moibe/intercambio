@@ -11,8 +11,8 @@ import {
   type Permisos
 } from '$lib/consentimiento';
 
-// Contenedor de Tag Manager. Vacío: no se carga nada de Google ni sale el aviso de cookies.
-export const GTM_ID: string = '';
+// Contenedor de Tag Manager (cuenta Intercambio). Vacío: no se carga nada de Google ni sale el aviso de cookies.
+export const GTM_ID: string = 'GTM-T8D653RV';
 // En cualquier otro lado (local, pruebas) el aviso funciona pero Google no se carga.
 const DOMINIO = 'intercamb.io';
 
