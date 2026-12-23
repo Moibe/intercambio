@@ -13,6 +13,33 @@
   // El botón se apaga mientras se crea, para que un doble clic no haga dos grupos. Si después
   // alguien regresa con "atrás", el navegador puede traer esta página tal como se quedó: se prende.
   let creando = $state(false);
+
+  // Haz de luz que le da la vuelta al cuadro, para recordar que el paso que sigue es llenarlo.
+  // Son diez trazos encimados con la misma punta: del más largo y tenue (la cola) al más corto y
+  // grueso (la punta). Encimados, la luz se va desvaneciendo hacia atrás.
+  const TRAZOS = Array.from({ length: 10 }, (_, i) => {
+    const largo = +(26 * 0.7336 ** i).toFixed(2); // % de la vuelta: de 26 a 1,6
+    return {
+      // Un hueco y luego el trazo, que termina donde termina el patrón: así la punta de todos coincide.
+      rayas: `0 ${+(100 - largo).toFixed(2)} ${largo} 0`,
+      brillo: +(1 / (10 - i)).toFixed(3), // encimados suman 0,1 · 0,2 · … · 1
+      grosor: +(2 + (2 * i) / 9).toFixed(2) // px: de 2 a 4
+    };
+  });
+
+  // El haz solo cuenta mientras el cuadro está a la vista: en el teléfono queda abajo de la
+  // pantalla y la vuelta se perdería. Sin JavaScript corre igual, contando desde que carga la página.
+  let cuadro = $state<HTMLDivElement>();
+  let aLaVista = $state(true);
+  $effect(() => {
+    if (!cuadro) return;
+    const observador = new IntersectionObserver(
+      (cambios) => (aLaVista = cambios[cambios.length - 1].intersectionRatio >= 0.5),
+      { threshold: 0.5 }
+    );
+    observador.observe(cuadro);
+    return () => observador.disconnect();
+  });
 </script>
 
 <svelte:window onpageshow={() => (creando = false)} />
@@ -38,7 +65,12 @@
       </ul>
     </div>
 
-    <div class="card hero-card">
+    <div class="card hero-card" class:fuera={!aLaVista} bind:this={cuadro}>
+      <svg class="haz" width="0" height="0" fill="none" aria-hidden="true">
+        {#each TRAZOS as { rayas, brillo, grosor } (rayas)}
+          <rect width="100%" height="100%" rx="15" pathLength="100" stroke-dasharray={rayas} stroke-opacity={brillo} stroke-width={grosor} />
+        {/each}
+      </svg>
       <h2>{t.inicio.crea}</h2>
       {#if form?.error}
         <div class="aviso aviso-error">{form.error}</div>
@@ -143,7 +175,56 @@
     margin-top: 2px;
   }
   .hero-card {
+    position: relative;
     margin-bottom: 0;
+  }
+
+  /* El haz corre por en medio del borde de 2px del cuadro: por eso el dibujo sale 1px por lado y
+     las esquinas son de 15 (las del cuadro miden 16 por fuera). Espera 7 s y después da una vuelta
+     cada 20 s; la vuelta dura el primer 13 % del ciclo (2,6 s). */
+  .haz {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    overflow: visible;
+    pointer-events: none;
+    stroke: var(--dn-amarillo);
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 2px rgba(255, 176, 0, 0.9)) drop-shadow(0 0 7px rgba(250, 201, 61, 0.85));
+  }
+  .haz rect {
+    opacity: 0;
+    animation: haz-vuelta 20s linear 7s infinite;
+  }
+  /* Los trazos miden su vuelta en 100 (pathLength): recorrer -100 es dar la vuelta completa. */
+  @keyframes haz-vuelta {
+    0% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+      animation-timing-function: ease-in-out;
+    }
+    1.5%,
+    11.5% {
+      opacity: 1;
+    }
+    13%,
+    100% {
+      stroke-dashoffset: -100px;
+      opacity: 0;
+    }
+  }
+  /* Quien ya está escribiendo en el cuadro no necesita el aviso, y si el cuadro no está a la vista
+     no hay a quién avisarle. Al salir de escribir o al volver a verlo, vuelve a contar los 7 s. */
+  .hero-card:focus-within .haz rect,
+  .hero-card.fuera .haz rect {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .haz {
+      display: none;
+    }
   }
   .nota {
     margin: -4px 0 16px;
