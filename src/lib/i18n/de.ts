@@ -156,11 +156,16 @@ export const de: Textos = {
   servidor: {
     faltaGrupo: 'Gib der Gruppe einen Namen.',
     faltaTuNombre: 'Sag uns, wie du heißt.',
+    muchosGrupos:
+      'Über deine Verbindung wurden in kurzer Zeit sehr viele Gruppen erstellt. Warte ein wenig und versuch es noch einmal.',
     faltaNombre: 'Gib einen Namen ein.',
+    muchosParticipantes: (n) => `In der Gruppe sind schon ${n} Personen, mehr geht nicht.`,
     dosDistintas: 'Wähle zwei verschiedene Personen.',
     miembroInvalido: 'Ungültige Person.',
     faltaSorteo: (a) => `Gib der Auslosung einen Namen (z. B. Weihnachten ${a}).`,
     faltaNombreSorteo: 'Gib den Namen der Auslosung ein.',
+    muchosSorteos: (n) =>
+      `Die Gruppe hat schon ${n} gespeicherte Auslosungen. Lösche eine aus dem Verlauf, um eine neue zu machen.`,
     nadaQueRehacer: 'Es gibt noch keine Auslosung, die man wiederholen könnte.',
     pocos: 'Es müssen mindestens 2 Personen teilnehmen.',
     imposible:

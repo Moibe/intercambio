@@ -38,6 +38,9 @@
   const fecha = (d: Date) =>
     new Date(d).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
   const hora = (d: Date) => new Date(d).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  // La pausa por el tope del día puede terminar hasta el día siguiente.
+  const hastaCuando = (d: Date) =>
+    new Date(d).toDateString() === new Date().toDateString() ? `las ${hora(d)}` : `mañana a las ${hora(d)}`;
   function hace(d: Date) {
     const min = Math.round((Date.now() - new Date(d).getTime()) / 60_000);
     if (min < 2) return 'ahora';
@@ -217,6 +220,36 @@
               <form method="POST" action="?/desbloquear" use:enhance>
                 <input type="hidden" name="ip" value={b.ip} />
                 <button class="btn btn-chico btn-contorno" type="submit">Desbloquear</button>
+              </form>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+
+    <div class="card">
+      <h2>Grupos creados por conexión</h2>
+      <p class="tenue">
+        Cada IP puede crear {data.topes.porHora} grupos en una hora y {data.topes.porDia} en un día; al llegar al
+        tope se le pide esperar. Aquí salen las que están en pausa y las que llevan {data.topes.avisarDesde} o más
+        en las últimas 24 horas. Se limpia sola con cada deploy.
+      </p>
+      {#if data.creaciones.length === 0}
+        <p class="tenue vacio">Ninguna por ahora.</p>
+      {:else}
+        <ul class="lista">
+          {#each data.creaciones as c (c.ip)}
+            <li>
+              <div class="fila">
+                <code>{c.ip}</code>
+                <span class="chip chip-aviso">{plural(c.grupos, 'grupo', 'grupos')}</span>
+                {#if c.pausadaHasta}
+                  <span class="chip chip-peligro">en pausa hasta {hastaCuando(c.pausadaHasta)}</span>
+                {/if}
+              </div>
+              <form method="POST" action="?/liberar" use:enhance>
+                <input type="hidden" name="ip" value={c.ip} />
+                <button class="btn btn-chico btn-contorno" type="submit">Liberar</button>
               </form>
             </li>
           {/each}

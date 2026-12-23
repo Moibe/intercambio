@@ -156,11 +156,16 @@ export const es = {
   servidor: {
     faltaGrupo: 'Ponle nombre al grupo.',
     faltaTuNombre: 'Dinos tu nombre.',
+    muchosGrupos:
+      'Desde tu conexión se crearon muchos grupos en poco tiempo. Espera un rato y vuelve a intentarlo.',
     faltaNombre: 'Escribe un nombre.',
+    muchosParticipantes: (n: number) => `El grupo ya tiene ${n} participantes, que es el máximo.`,
     dosDistintas: 'Elige dos personas distintas.',
     miembroInvalido: 'Miembro inválido.',
     faltaSorteo: (a: number) => `Ponle nombre al sorteo (ej. Navidad ${a}).`,
     faltaNombreSorteo: 'Escribe el nombre del sorteo.',
+    muchosSorteos: (n: number) =>
+      `El grupo ya tiene ${n} sorteos guardados. Borra alguno del historial para hacer otro.`,
     nadaQueRehacer: 'Todavía no hay un sorteo que rehacer.',
     pocos: 'Se necesitan al menos 2 participantes.',
     imposible: 'Las exclusiones hacen imposible el sorteo. Quita alguna o agrega participantes.',

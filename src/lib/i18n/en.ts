@@ -151,11 +151,15 @@ export const en: Textos = {
   servidor: {
     faltaGrupo: 'Give the group a name.',
     faltaTuNombre: 'Tell us your name.',
+    muchosGrupos:
+      'A lot of groups have been created from your connection in a short time. Wait a while and try again.',
     faltaNombre: 'Enter a name.',
+    muchosParticipantes: (n) => `The group already has ${n} participants, which is the maximum.`,
     dosDistintas: 'Choose two different people.',
     miembroInvalido: 'Invalid participant.',
     faltaSorteo: (a) => `Give the draw a name (e.g. Christmas ${a}).`,
     faltaNombreSorteo: 'Enter the name of the draw.',
+    muchosSorteos: (n) => `The group already has ${n} saved draws. Delete one from the history to make another.`,
     nadaQueRehacer: 'There is no draw to redo yet.',
     pocos: 'At least 2 participants are needed.',
     imposible: 'The exclusions make the draw impossible. Remove one or add participants.',

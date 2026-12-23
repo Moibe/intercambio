@@ -3,11 +3,12 @@ import { inArray, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { grupos } from '$lib/server/db/schema';
 import { bloqueos, desbloquear, estaBloqueada, ipDe, registrarFallo } from '$lib/server/intentos';
+import { AVISAR_DESDE, POR_DIA, POR_HORA, creaciones, liberar } from '$lib/server/creaciones';
 import { DIAS_ABANDONO, resumenGrupos } from '$lib/server/resumen';
 import { cerrarSesion, iniciarSesion, passwordCorrecto, superConfigurado } from '$lib/server/super';
 import type { Actions, PageServerLoad } from './$types';
 
-// Superadmin: ve todos los grupos, depura los abandonados y libera IPs bloqueadas.
+// Superadmin: ve todos los grupos, depura los abandonados y libera IPs bloqueadas o en pausa.
 // Sin SUPERADMIN_PASSWORD en el .env esta página no existe.
 
 function soloSuper(locals: App.Locals) {
@@ -35,6 +36,8 @@ export const load: PageServerLoad = ({ locals }) => {
 			nuevosSemana: lista.filter((g) => Date.now() - g.creado.getTime() < 7 * 24 * 60 * 60_000).length
 		},
 		bloqueos: bloqueos(),
+		creaciones: creaciones(),
+		topes: { porHora: POR_HORA, porDia: POR_DIA, avisarDesde: AVISAR_DESDE },
 		diasAbandono: DIAS_ABANDONO
 	};
 };
@@ -81,6 +84,13 @@ export const actions: Actions = {
 	desbloquear: async ({ request, locals }) => {
 		soloSuper(locals);
 		desbloquear(String((await request.formData()).get('ip') ?? ''));
+		return { ok: true };
+	},
+
+	// Pone en ceros la cuenta de grupos creados de esa IP (ver $lib/server/creaciones.ts).
+	liberar: async ({ request, locals }) => {
+		soloSuper(locals);
+		liberar(String((await request.formData()).get('ip') ?? ''));
 		return { ok: true };
 	}
 };

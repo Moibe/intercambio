@@ -155,11 +155,15 @@ export const pt: Textos = {
   servidor: {
     faltaGrupo: 'Dê um nome ao grupo.',
     faltaTuNombre: 'Diga seu nome.',
+    muchosGrupos:
+      'Muitos grupos foram criados a partir da sua conexão em pouco tempo. Espere um pouco e tente de novo.',
     faltaNombre: 'Escreva um nome.',
+    muchosParticipantes: (n) => `O grupo já tem ${n} participantes, que é o máximo.`,
     dosDistintas: 'Escolha duas pessoas diferentes.',
     miembroInvalido: 'Participante inválido.',
     faltaSorteo: (a) => `Dê um nome ao sorteio (ex.: Natal ${a}).`,
     faltaNombreSorteo: 'Escreva o nome do sorteio.',
+    muchosSorteos: (n) => `O grupo já tem ${n} sorteios guardados. Exclua algum do histórico para fazer outro.`,
     nadaQueRehacer: 'Ainda não há um sorteio para refazer.',
     pocos: 'São necessários pelo menos 2 participantes.',
     imposible: 'As restrições tornam o sorteio impossível. Remova alguma ou adicione participantes.',

@@ -8,6 +8,7 @@
   import { colorAvatar, iniciales } from '$lib/avatar';
   import { formatearFecha, formatearPresupuesto } from '$lib/detalles';
   import { MONEDAS } from '$lib/i18n/idiomas';
+  import { MAX_NOMBRE_PERSONA, MAX_NOMBRE_SORTEO } from '$lib/limites';
   import Rico from '$lib/Rico.svelte';
   import Seo from '$lib/Seo.svelte';
   import type { ActionData, PageData } from './$types';
@@ -164,7 +165,7 @@
     </button>
   </div>
 
-  {#if form?.error && !form?.enSorteo}
+  {#if form?.error && !form?.enSorteo && !form?.enParticipantes}
     <div class="aviso aviso-error">{form.error}</div>
   {/if}
   {#if ultimo}
@@ -249,8 +250,11 @@
   <!-- Participantes -->
   <div class="card">
     <h2>{tp.participantes} <span class="chip chip-azul">{data.miembros.length}</span></h2>
+    {#if form?.error && form?.enParticipantes}
+      <div class="aviso aviso-error">{form.error}</div>
+    {/if}
     <form method="POST" action="?/agregar" use:enhance class="fila fila-inline agregar">
-      <input name="nombre" class="input" placeholder={tp.nombreParticipante} required autocomplete="off" aria-label={tp.nombre} />
+      <input name="nombre" class="input" placeholder={tp.nombreParticipante} maxlength={MAX_NOMBRE_PERSONA} required autocomplete="off" aria-label={tp.nombre} />
       <button class="btn" type="submit">{t.comun.agregar}</button>
     </form>
 
@@ -375,6 +379,7 @@
               ultimo ? new Date(ultimo.creado).getFullYear() + 1 : new Date().getFullYear()
             )}
             defaultValue={data.grupo.proximoSorteo ?? ''}
+            maxlength={MAX_NOMBRE_SORTEO}
             required
             autocomplete="off"
           />

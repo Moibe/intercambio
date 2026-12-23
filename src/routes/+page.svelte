@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { medir } from '$lib/analitica';
   import { ruta } from '$lib/i18n/idiomas';
+  import { MAX_NOMBRE_GRUPO, MAX_NOMBRE_PERSONA } from '$lib/limites';
   import Regalo from '$lib/Regalo.svelte';
   import Seo from '$lib/Seo.svelte';
   import type { ActionData, PageData } from './$types';
@@ -95,6 +96,7 @@
             class="input"
             placeholder={data.ejemplo.grupo}
             value={form?.nombre ?? ''}
+            maxlength={MAX_NOMBRE_GRUPO}
             autocomplete="off"
             required
           />
@@ -107,6 +109,7 @@
             class="input"
             placeholder={data.ejemplo.nombre}
             value={form?.organizador ?? ''}
+            maxlength={MAX_NOMBRE_PERSONA}
             autocomplete="off"
             required
           />

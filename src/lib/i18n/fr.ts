@@ -163,11 +163,16 @@ export const fr: Textos = {
   servidor: {
     faltaGrupo: 'Donne un nom au groupe.',
     faltaTuNombre: 'Indique ton prénom.',
+    muchosGrupos:
+      'Beaucoup de groupes ont été créés depuis ta connexion en peu de temps. Patiente un moment et réessaie.',
     faltaNombre: 'Écris un prénom.',
+    muchosParticipantes: (n) => `Le groupe compte déjà ${n} participants, c'est le maximum.`,
     dosDistintas: 'Choisis deux personnes différentes.',
     miembroInvalido: 'Participant non valide.',
     faltaSorteo: (a) => `Donne un nom au tirage (ex. Noël ${a}).`,
     faltaNombreSorteo: 'Écris le nom du tirage.',
+    muchosSorteos: (n) =>
+      `Le groupe compte déjà ${n} tirages enregistrés. Supprimes-en un de l'historique pour en faire un autre.`,
     nadaQueRehacer: "Il n'y a pas encore de tirage à refaire.",
     pocos: 'Il faut au moins 2 participants.',
     imposible: 'Les exclusions rendent le tirage impossible. Retires-en une ou ajoute des participants.',

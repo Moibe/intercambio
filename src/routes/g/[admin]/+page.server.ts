@@ -6,6 +6,7 @@ import { normalizarToken, nuevoToken } from '$lib/server/tokens';
 import { marcarActividad } from '$lib/server/actividad';
 import { sortear } from '$lib/server/sorteo';
 import { fechaValida } from '$lib/detalles';
+import { MAX_NOMBRE_PERSONA, MAX_NOMBRE_SORTEO, MAX_PARTICIPANTES, MAX_SORTEOS, recortar } from '$lib/limites';
 import { esMoneda } from '$lib/i18n/idiomas';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -100,8 +101,16 @@ export const load: PageServerLoad =({ params, url, locals }) => {
 export const actions: Actions = {
 	agregar: async ({ params, request, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
-		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
-		if (!nombre) return fail(400, { error: locals.t.servidor.faltaNombre });
+		const nombre = recortar((await request.formData()).get('nombre'), MAX_NOMBRE_PERSONA);
+		// enParticipantes: el aviso sale junto al formulario de agregar, no arriba de la página.
+		if (!nombre) return fail(400, { error: locals.t.servidor.faltaNombre, enParticipantes: true });
+		const ya = db.select({ n: count() }).from(miembros).where(eq(miembros.grupoId, grupo.id)).get();
+		if ((ya?.n ?? 0) >= MAX_PARTICIPANTES) {
+			return fail(400, {
+				error: locals.t.servidor.muchosParticipantes(MAX_PARTICIPANTES),
+				enParticipantes: true
+			});
+		}
 		db.insert(miembros).values({ grupoId: grupo.id, nombre, token: nuevoToken(grupo.idioma) }).run();
 		return { ok: true };
 	},
@@ -158,8 +167,12 @@ export const actions: Actions = {
 	// repetirlo.
 	sortear: async ({ params, request, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
-		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
+		const nombre = recortar((await request.formData()).get('nombre'), MAX_NOMBRE_SORTEO);
 		if (!nombre) return fail(400, { error: locals.t.servidor.faltaSorteo(new Date().getFullYear()), enSorteo: true });
+		const ya = db.select({ n: count() }).from(sorteos).where(eq(sorteos.grupoId, grupo.id)).get();
+		if ((ya?.n ?? 0) >= MAX_SORTEOS) {
+			return fail(400, { error: locals.t.servidor.muchosSorteos(MAX_SORTEOS), enSorteo: true });
+		}
 
 		const [vigente] = ultimosSorteos(grupo.id, 1);
 		const r = sortear(...datosParaSortear(grupo.id, vigente?.id));
@@ -206,7 +219,7 @@ export const actions: Actions = {
 	guardarNombre: async ({ params, request, locals }) => {
 		// Guarda el nombre del siguiente sorteo sin sortear todavía.
 		const grupo = cargarGrupo(params.admin, locals);
-		const nombre = String((await request.formData()).get('nombre') ?? '').trim();
+		const nombre = recortar((await request.formData()).get('nombre'), MAX_NOMBRE_SORTEO);
 		if (!nombre) return fail(400, { error: locals.t.servidor.faltaNombreSorteo });
 		db.update(grupos).set({ proximoSorteo: nombre }).where(eq(grupos.id, grupo.id)).run();
 		return { ok: true, nombreGuardado: true };
