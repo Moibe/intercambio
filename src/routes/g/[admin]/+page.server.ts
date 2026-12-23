@@ -6,7 +6,14 @@ import { normalizarToken, nuevoToken } from '$lib/server/tokens';
 import { marcarActividad } from '$lib/server/actividad';
 import { sortear } from '$lib/server/sorteo';
 import { fechaValida } from '$lib/detalles';
-import { MAX_NOMBRE_PERSONA, MAX_NOMBRE_SORTEO, MAX_PARTICIPANTES, MAX_SORTEOS, recortar } from '$lib/limites';
+import {
+	MAX_NOMBRE_GRUPO,
+	MAX_NOMBRE_PERSONA,
+	MAX_NOMBRE_SORTEO,
+	MAX_PARTICIPANTES,
+	MAX_SORTEOS,
+	recortar
+} from '$lib/limites';
 import { esMoneda } from '$lib/i18n/idiomas';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -99,6 +106,15 @@ export const load: PageServerLoad =({ params, url, locals }) => {
 };
 
 export const actions: Actions = {
+	// Cambia el nombre del grupo. Lo ven también los participantes en su link.
+	renombrar: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals);
+		const nombre = recortar((await request.formData()).get('nombre'), MAX_NOMBRE_GRUPO);
+		if (!nombre) return fail(400, { errorNombre: locals.t.servidor.faltaGrupo });
+		db.update(grupos).set({ nombre }).where(eq(grupos.id, grupo.id)).run();
+		return { ok: true };
+	},
+
 	agregar: async ({ params, request, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
 		const nombre = recortar((await request.formData()).get('nombre'), MAX_NOMBRE_PERSONA);

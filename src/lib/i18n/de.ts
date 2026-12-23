@@ -188,6 +188,7 @@ export const de: Textos = {
   panel: {
     tituloPestana: (grupo) => `${grupo} · Organisation`,
     etiqueta: 'Organisation',
+    cambiarNombre: 'Namen der Gruppe ändern',
     tuLink: 'Dein Organisationslink',
     guardalo: 'Bewahre ihn gut auf: Nur damit kommst du hierher zurück.',
     copiarAdmin: 'Organisationslink kopieren',

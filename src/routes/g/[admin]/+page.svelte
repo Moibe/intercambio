@@ -1,14 +1,14 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import Calendario from '$lib/Calendario.svelte';
   import Confirmar from '$lib/Confirmar.svelte';
   import Regalo from '$lib/Regalo.svelte';
   import { colorAvatar, iniciales } from '$lib/avatar';
   import { formatearFecha, formatearPresupuesto } from '$lib/detalles';
   import { MONEDAS } from '$lib/i18n/idiomas';
-  import { MAX_NOMBRE_PERSONA, MAX_NOMBRE_SORTEO } from '$lib/limites';
+  import { MAX_NOMBRE_GRUPO, MAX_NOMBRE_PERSONA, MAX_NOMBRE_SORTEO } from '$lib/limites';
   import Rico from '$lib/Rico.svelte';
   import Seo from '$lib/Seo.svelte';
   import type { ActionData, PageData } from './$types';
@@ -46,6 +46,27 @@
       document.removeEventListener('visibilitychange', refrescar);
     };
   });
+
+  // Cambiar el nombre del grupo: el lápiz junto al título abre el campo. El campo lleva su propio
+  // estado (no value={data…}) para que el refresco automático no pise lo que se está escribiendo.
+  let editandoNombre = $state(false);
+  let nombreNuevo = $state('');
+  let errorNombre = $state('');
+  let campoNombre = $state<HTMLInputElement>();
+  let botonNombre = $state<HTMLButtonElement>();
+  async function editarNombre() {
+    nombreNuevo = data.grupo.nombre;
+    errorNombre = '';
+    editandoNombre = true;
+    await tick();
+    campoNombre?.focus();
+  }
+  // Al cerrar, el foco vuelve al lápiz (si no, se pierde con el campo que desaparece).
+  async function cerrarNombre() {
+    editandoNombre = false;
+    await tick();
+    botonNombre?.focus();
+  }
 
   let nombreGuardado = $state(false);
   let detallesGuardados = $state(false);
@@ -142,11 +163,59 @@
 <Seo titulo={tp.tituloPestana(data.grupo.nombre)} descripcion={t.seo.panelDescripcion} />
 
 <div class="pagina">
-  <div class="encabezado">
+  <div class="encabezado" class:editando={editandoNombre}>
     <Regalo size={64} />
-    <div>
+    <div class="titulo">
       <span class="etiqueta">{tp.etiqueta}</span>
-      <h1>{data.grupo.nombre}</h1>
+      {#if editandoNombre}
+        <form
+          method="POST"
+          action="?/renombrar"
+          class="renombrar"
+          use:enhance={() =>
+            async ({ result, update }) => {
+              await update({ reset: false });
+              if (result.type === 'success') cerrarNombre();
+              else if (result.type === 'failure') errorNombre = String(result.data?.errorNombre ?? '');
+            }}
+        >
+          <input
+            name="nombre"
+            class="input"
+            bind:value={nombreNuevo}
+            bind:this={campoNombre}
+            maxlength={MAX_NOMBRE_GRUPO}
+            required
+            autocomplete="off"
+            aria-label={t.inicio.nombreGrupo}
+            onkeydown={(e) => e.key === 'Escape' && cerrarNombre()}
+          />
+          {#if errorNombre}
+            <div class="aviso aviso-error">{errorNombre}</div>
+          {/if}
+          <div class="fila">
+            <button class="btn btn-chico" type="submit">{t.comun.guardar}</button>
+            <button class="btn btn-chico btn-contorno" type="button" onclick={cerrarNombre}>{t.comun.cancelar}</button>
+          </div>
+        </form>
+      {:else}
+        <div class="nombre-grupo">
+          <h1>{data.grupo.nombre}</h1>
+          <button
+            class="lapiz"
+            type="button"
+            bind:this={botonNombre}
+            onclick={editarNombre}
+            aria-label={tp.cambiarNombre}
+            title={tp.cambiarNombre}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16z" />
+              <path d="M13 7l4 4" />
+            </svg>
+          </button>
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -509,8 +578,56 @@
     align-items: center;
     margin-bottom: 24px;
   }
+  /* Mientras se edita el nombre, el regalo se queda arriba, a la altura de la etiqueta y el campo:
+     centrado contra un bloque que ahora también trae los botones, brincaría hacia abajo. */
+  .encabezado.editando {
+    align-items: flex-start;
+  }
+  .titulo {
+    flex: 1;
+    min-width: 0;
+  }
+  .nombre-grupo {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
   .encabezado h1 {
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* Lápiz discreto junto al nombre. Mide 36px para que sea fácil tocarlo; el margen negativo lo
+     centra en el primer renglón del título (32px). */
+  .lapiz {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: -2px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--dn-azul-link);
+    cursor: pointer;
+  }
+  .lapiz:hover {
+    background: var(--dn-gris-extra);
+  }
+  .lapiz:focus-visible {
+    outline: 3px solid rgba(var(--dn-tema), 0.45);
+    outline-offset: 2px;
+  }
+  .renombrar .input {
+    margin-top: 0;
+  }
+  .renombrar .aviso {
+    margin: 8px 0 0;
+  }
+  .renombrar .fila {
+    margin-top: 8px;
   }
   .link-admin .tenue {
     margin: -6px 0 10px;

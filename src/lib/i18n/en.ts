@@ -179,6 +179,7 @@ export const en: Textos = {
   panel: {
     tituloPestana: (grupo) => `${grupo} · organizer`,
     etiqueta: 'Organizer panel',
+    cambiarNombre: 'Change the group name',
     tuLink: 'Your organizer link',
     guardalo: 'Keep it safe: it is your only way back to this panel.',
     copiarAdmin: 'Copy organizer link',
