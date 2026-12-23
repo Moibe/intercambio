@@ -68,6 +68,28 @@
     botonNombre?.focus();
   }
 
+  // Lo mismo para el nombre de cada participante: un lápiz por renglón y un solo campo abierto a la
+  // vez. Su link personal no cambia, así que corregir un nombre no obliga a quitar y volver a agregar.
+  let editandoPersona = $state<number | null>(null);
+  let nombrePersona = $state('');
+  let errorPersona = $state('');
+  let campoPersona = $state<HTMLInputElement>();
+  const lapices: Record<number, HTMLButtonElement | null> = {};
+  async function editarPersona(id: number, nombre: string) {
+    nombrePersona = nombre;
+    errorPersona = '';
+    editandoPersona = id;
+    await tick();
+    campoPersona?.focus();
+  }
+  // Si mientras se guardaba ya se abrió el campo de otra persona, no hay nada que cerrar aquí.
+  async function cerrarPersona(id: number) {
+    if (editandoPersona !== id) return;
+    editandoPersona = null;
+    await tick();
+    lapices[id]?.focus();
+  }
+
   let nombreGuardado = $state(false);
   let detallesGuardados = $state(false);
   // Con bind (no value={data…}) para que el refresco automático no pise lo que se está eligiendo.
@@ -163,6 +185,13 @@
 <Seo titulo={tp.tituloPestana(data.grupo.nombre)} descripcion={t.seo.panelDescripcion} />
 
 <div class="pagina">
+  {#snippet iconoLapiz(lado: number)}
+    <svg viewBox="0 0 24 24" width={lado} height={lado} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 20h4L19 9l-4-4L4 16z" />
+      <path d="M13 7l4 4" />
+    </svg>
+  {/snippet}
+
   <div class="encabezado" class:editando={editandoNombre}>
     <Regalo size={64} />
     <div class="titulo">
@@ -209,10 +238,7 @@
             aria-label={tp.cambiarNombre}
             title={tp.cambiarNombre}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 20h4L19 9l-4-4L4 16z" />
-              <path d="M13 7l4 4" />
-            </svg>
+            {@render iconoLapiz(18)}
           </button>
         </div>
       {/if}
@@ -332,23 +358,69 @@
     {:else}
       <ul class="lista">
         {#each data.miembros as m (m.id)}
-          <li>
+          <li class:editando={editandoPersona === m.id}>
             <div class="persona">
               <span class="avatar" style="background:{colorAvatar(m.nombre)}">{iniciales(m.nombre)}</span>
               <div class="persona-datos">
-                <div class="fila nombre-fila">
-                  <strong>{m.nombre}</strong>
-                  {#if ultimo}
-                    {#if vistoDe(m.id)}
-                      <span class="chip chip-ok">{tp.yaVio}</span>
-                    {:else}
-                      <span class="chip">{tp.noAbre}</span>
+                {#if editandoPersona === m.id}
+                  <form
+                    method="POST"
+                    action="?/renombrarMiembro"
+                    class="renombrar"
+                    use:enhance={() => {
+                      const id = m.id;
+                      return async ({ result, update }) => {
+                        await update({ reset: false });
+                        if (result.type === 'success') cerrarPersona(id);
+                        else if (result.type === 'failure') errorPersona = String(result.data?.errorPersona ?? '');
+                      };
+                    }}
+                  >
+                    <input type="hidden" name="id" value={m.id} />
+                    <input
+                      name="nombre"
+                      class="input"
+                      bind:value={nombrePersona}
+                      bind:this={campoPersona}
+                      maxlength={MAX_NOMBRE_PERSONA}
+                      required
+                      autocomplete="off"
+                      aria-label={tp.nombre}
+                      onkeydown={(e) => e.key === 'Escape' && cerrarPersona(m.id)}
+                    />
+                    {#if errorPersona}
+                      <div class="aviso aviso-error">{errorPersona}</div>
                     {/if}
-                  {/if}
-                  {#if deseosDe(m.id) > 0}
-                    <span class="chip chip-aviso">{tp.deseos(deseosDe(m.id))}</span>
-                  {/if}
-                </div>
+                    <div class="fila">
+                      <button class="btn btn-chico" type="submit">{t.comun.guardar}</button>
+                      <button class="btn btn-chico btn-contorno" type="button" onclick={() => cerrarPersona(m.id)}>{t.comun.cancelar}</button>
+                    </div>
+                  </form>
+                {:else}
+                  <div class="fila nombre-fila">
+                    <strong>{m.nombre}</strong>
+                    <button
+                      class="lapiz lapiz-persona"
+                      type="button"
+                      bind:this={lapices[m.id]}
+                      onclick={() => editarPersona(m.id, m.nombre)}
+                      aria-label={tp.cambiarNombreDe(m.nombre)}
+                      title={tp.cambiarNombreDe(m.nombre)}
+                    >
+                      {@render iconoLapiz(16)}
+                    </button>
+                    {#if ultimo}
+                      {#if vistoDe(m.id)}
+                        <span class="chip chip-ok">{tp.yaVio}</span>
+                      {:else}
+                        <span class="chip">{tp.noAbre}</span>
+                      {/if}
+                    {/if}
+                    {#if deseosDe(m.id) > 0}
+                      <span class="chip chip-aviso">{tp.deseos(deseosDe(m.id))}</span>
+                    {/if}
+                  </div>
+                {/if}
                 {@render link('p', m.token)}
               </div>
             </div>
@@ -649,6 +721,36 @@
   }
   .nombre-fila {
     gap: 8px;
+  }
+  .nombre-fila strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* El lápiz de cada participante: más chico que el del título y con márgenes negativos, para que
+     el renglón del nombre conserve su alto y el lápiz quede cerca del nombre. El contorno del foco
+     va más pegado al botón para no encimarse con el nombre ni con las etiquetas. */
+  .lapiz-persona {
+    width: 32px;
+    height: 32px;
+    margin: -4px;
+  }
+  .lapiz-persona:focus-visible {
+    outline-offset: -1px;
+  }
+  /* Mientras se corrige un nombre, la persona ocupa todo el ancho del renglón, para que el campo
+     tenga espacio, y el avatar se queda a la altura del campo. */
+  .lista > li.editando .persona {
+    flex: 1 1 100%;
+    align-items: flex-start;
+  }
+  .lista > li.editando .persona-datos {
+    flex: 1;
+  }
+  .lista > li.editando .avatar {
+    margin-top: 4px;
+  }
+  .persona-datos .renombrar {
+    margin-bottom: 6px;
   }
   .acciones {
     gap: 6px;

@@ -186,6 +186,7 @@ export const es = {
     tituloPestana: (grupo: string) => `${grupo} · organizador`,
     etiqueta: 'Panel del organizador',
     cambiarNombre: 'Cambiar el nombre del grupo',
+    cambiarNombreDe: (nombre: string) => `Cambiar el nombre de ${nombre}`,
     tuLink: 'Tu link de organizador',
     guardalo: 'Guárdalo bien: es tu única forma de volver a este panel.',
     copiarAdmin: 'Copiar link de organizador',

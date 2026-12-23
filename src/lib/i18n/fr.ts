@@ -193,6 +193,7 @@ export const fr: Textos = {
     tituloPestana: (grupo) => `${grupo} · organisation`,
     etiqueta: "Espace d'organisation",
     cambiarNombre: 'Modifier le nom du groupe',
+    cambiarNombreDe: (nombre) => `Renommer ${nombre}`,
     tuLink: "Ton lien d'organisation",
     guardalo: `Garde-le bien${N}: c'est ton seul moyen de revenir ici.`,
     copiarAdmin: "Copier le lien d'organisation",

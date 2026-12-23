@@ -131,6 +131,24 @@ export const actions: Actions = {
 		return { ok: true };
 	},
 
+	// Corrige el nombre de un participante. Su link personal y lo que le tocó en el sorteo siguen
+	// igual: solo cambia cómo se llama.
+	renombrarMiembro: async ({ params, request, locals }) => {
+		const grupo = cargarGrupo(params.admin, locals);
+		const form = await request.formData();
+		const id = Number(form.get('id'));
+		const nombre = recortar(form.get('nombre'), MAX_NOMBRE_PERSONA);
+		if (!nombre) return fail(400, { errorPersona: locals.t.servidor.faltaNombre });
+		const { changes } = db
+			.update(miembros)
+			.set({ nombre })
+			.where(and(eq(miembros.id, id), eq(miembros.grupoId, grupo.id)))
+			.run();
+		// Sin cambios: esa persona no es de este grupo, o ya la quitaron desde otra pestaña.
+		if (!changes) return fail(400, { errorPersona: locals.t.servidor.miembroInvalido });
+		return { ok: true };
+	},
+
 	quitar: async ({ params, request, locals }) => {
 		const grupo = cargarGrupo(params.admin, locals);
 		const id = Number((await request.formData()).get('id'));
