@@ -100,10 +100,57 @@ function preferidos(encabezado: string | null): string[] {
 // ---------- Moneda ----------
 
 export const MONEDAS = ['$', '€', '£', 'R$', 'S/', 'CHF'] as const;
-export const esMoneda = (x: unknown): x is (typeof MONEDAS)[number] =>
-  (MONEDAS as readonly unknown[]).includes(x);
+export type Moneda = (typeof MONEDAS)[number];
+export const esMoneda = (x: unknown): x is Moneda => (MONEDAS as readonly unknown[]).includes(x);
 
-// Con cuál empieza un grupo nuevo; el organizador la puede cambiar.
+// Con cuál empieza un grupo nuevo; el organizador la puede cambiar. Primero se pregunta por la zona
+// horaria del aparato (monedaDeZona) y, si no dice nada, por el idioma del navegador (monedaInicial).
+//
+// La zona es mejor pista que el idioma: en América hay muchísimos navegadores puestos en "español
+// (España)" o "English (UK)", y con el idioma solo, un grupo creado en México nacía en euros. La
+// zona no sale del aparato: el inicio calcula aquí el símbolo y manda solo eso.
+
+// Países que usan el euro (los 21 de la eurozona, los microestados, Montenegro y los territorios
+// franceses de ultramar). Kosovo comparte zona con Serbia, así que no se puede distinguir, y
+// Asia/Famagusta es el norte de Chipre, donde se usa la lira.
+const ZONAS_EURO = new Set([
+  'Europe/Amsterdam', 'Europe/Andorra', 'Europe/Athens', 'Europe/Berlin', 'Europe/Bratislava',
+  'Europe/Brussels', 'Europe/Busingen', 'Europe/Dublin', 'Europe/Helsinki', 'Europe/Lisbon',
+  'Europe/Ljubljana', 'Europe/Luxembourg', 'Europe/Madrid', 'Europe/Malta', 'Europe/Mariehamn',
+  'Europe/Monaco', 'Europe/Nicosia', 'Europe/Paris', 'Europe/Podgorica', 'Europe/Riga',
+  'Europe/Rome', 'Europe/San_Marino', 'Europe/Sofia', 'Europe/Tallinn', 'Europe/Vatican',
+  'Europe/Vienna', 'Europe/Vilnius', 'Europe/Zagreb',
+  'Asia/Nicosia', 'Africa/Ceuta', 'Atlantic/Canary', 'Atlantic/Madeira',
+  'Atlantic/Azores', 'America/Cayenne', 'America/Guadeloupe', 'America/Martinique',
+  'America/Marigot', 'America/St_Barthelemy', 'America/Miquelon', 'Indian/Reunion', 'Indian/Mayotte'
+]);
+const ZONAS_LIBRA = new Set([
+  'Europe/London', 'Europe/Belfast', 'Europe/Jersey', 'Europe/Guernsey', 'Europe/Isle_of_Man',
+  'Europe/Gibraltar'
+]);
+const ZONAS_FRANCO = new Set(['Europe/Zurich', 'Europe/Vaduz']);
+const ZONAS_REAL = new Set([
+  'America/Araguaina', 'America/Bahia', 'America/Belem', 'America/Boa_Vista',
+  'America/Campo_Grande', 'America/Cuiaba', 'America/Eirunepe', 'America/Fortaleza',
+  'America/Maceio', 'America/Manaus', 'America/Noronha', 'America/Porto_Velho', 'America/Recife',
+  'America/Rio_Branco', 'America/Santarem', 'America/Sao_Paulo'
+]);
+
+// null = la zona no dice nada: viene escondida (UTC), o es de un país cuya moneda no está en la
+// lista. En el resto de América se usa "$": es el símbolo de casi todos sus países.
+export function monedaDeZona(zona: string | null | undefined): Moneda | null {
+  if (!zona) return null;
+  if (ZONAS_EURO.has(zona)) return '€';
+  if (ZONAS_LIBRA.has(zona)) return '£';
+  if (ZONAS_FRANCO.has(zona)) return 'CHF';
+  if (ZONAS_REAL.has(zona)) return 'R$';
+  if (zona === 'America/Lima') return 'S/';
+  if (zona.startsWith('America/') || zona.startsWith('Australia/') || zona === 'Pacific/Auckland') return '$';
+  return null;
+}
+
+// Por el idioma del navegador: lo que queda cuando la zona no dice nada o el formulario llega sin
+// JavaScript.
 export function monedaInicial(idioma: Idioma, encabezado: string | null): string {
   const region = preferidos(encabezado)
     .find((p) => p.startsWith(idioma + '-'))

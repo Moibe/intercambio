@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { medir } from '$lib/analitica';
-  import { ruta } from '$lib/i18n/idiomas';
+  import { monedaDeZona, ruta } from '$lib/i18n/idiomas';
   import { MAX_NOMBRE_GRUPO, MAX_NOMBRE_PERSONA } from '$lib/limites';
   import Regalo from '$lib/Regalo.svelte';
   import Seo from '$lib/Seo.svelte';
@@ -79,8 +79,12 @@
       <form
         method="POST"
         action="?/crear"
-        use:enhance={() => {
+        use:enhance={({ formData }) => {
           creando = true;
+          // Moneda con la que empieza el grupo, según la zona horaria del aparato. Solo viaja el
+          // símbolo; si la zona no dice nada, el servidor decide por el idioma del navegador.
+          const moneda = monedaDeZona(Intl.DateTimeFormat().resolvedOptions().timeZone);
+          if (moneda) formData.set('moneda', moneda);
           return async ({ result, update }) => {
             if (result.type === 'redirect') await medir('grupo_creado');
             else creando = false;

@@ -7,7 +7,7 @@ import { guardarIdioma } from '$lib/server/idioma';
 import { ipDe } from '$lib/server/intentos';
 import { puedeCrear, registrarCreacion } from '$lib/server/creaciones';
 import { MAX_NOMBRE_GRUPO, MAX_NOMBRE_PERSONA, recortar } from '$lib/limites';
-import { monedaInicial } from '$lib/i18n/idiomas';
+import { esMoneda, monedaInicial } from '$lib/i18n/idiomas';
 import type { Actions, PageServerLoad } from './$types';
 
 // Una combinación distinta de placeholders en cada visita.
@@ -28,7 +28,12 @@ export const actions: Actions = {
 		if (!puedeCrear(ip)) return fail(429, { error: t.servidor.muchosGrupos, nombre, organizador });
 
 		const adminToken = nuevoToken(idioma);
-		const moneda = monedaInicial(idioma, request.headers.get('accept-language'));
+		// La moneda inicial la propone el navegador según su zona horaria (ver monedaDeZona); si no
+		// llega, o llega algo que no es una de las nuestras, se deduce del idioma del navegador.
+		const propuesta = form.get('moneda');
+		const moneda = esMoneda(propuesta)
+			? propuesta
+			: monedaInicial(idioma, request.headers.get('accept-language'));
 		const g = db.insert(grupos).values({ nombre, adminToken, idioma, moneda }).returning().get();
 		db.insert(miembros).values({ grupoId: g.id, nombre: organizador, token: nuevoToken(idioma) }).run();
 		registrarCreacion(ip);
