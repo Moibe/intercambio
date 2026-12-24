@@ -813,11 +813,11 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  /* Su campo, entre el título y el primer cuadro, alineado con el texto del título (el regalo mide
-     64px y lo separan 14). Al cambiar un nombre ya guardado, los botones bajan a otro renglón, como
-     en el nombre del grupo. */
+  /* Su campo, entre el título y el primer cuadro, a todo el ancho y alineado a la izquierda con los
+     cuadros. Al cambiar un nombre ya guardado, los botones bajan a otro renglón, como en el nombre
+     del grupo. */
   .nombrar-sorteo {
-    margin: -8px 0 24px 78px;
+    margin: -8px 0 24px;
   }
   .nombrar-sorteo .campo {
     margin-bottom: 0;
@@ -1072,9 +1072,6 @@
     text-align: center;
   }
   @media (max-width: 560px) {
-    .nombrar-sorteo {
-      margin-left: 0;
-    }
     .excl-form {
       grid-template-columns: 1fr;
     }
