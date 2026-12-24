@@ -87,6 +87,9 @@
   let nombrePersona = $state('');
   let errorPersona = $state('');
   let campoPersona = $state<HTMLInputElement>();
+  // Al agregar a alguien, SvelteKit manda el foco al inicio de la página: se regresa al campo
+  // para escribir el siguiente nombre sin tener que volver a dar clic.
+  let campoAgregar = $state<HTMLInputElement>();
   const lapices: Record<number, HTMLButtonElement | null> = {};
   async function editarPersona(id: number, nombre: string) {
     nombrePersona = nombre;
@@ -362,8 +365,17 @@
     {#if form?.error && form?.enParticipantes}
       <div class="aviso aviso-error">{form.error}</div>
     {/if}
-    <form method="POST" action="?/agregar" use:enhance class="fila fila-inline agregar">
-      <input name="nombre" class="input" placeholder={tp.nombreParticipante} maxlength={MAX_NOMBRE_PERSONA} required autocomplete="off" aria-label={tp.nombre} />
+    <form
+      method="POST"
+      action="?/agregar"
+      class="fila fila-inline agregar"
+      use:enhance={() =>
+        async ({ result, update }) => {
+          await update();
+          if (result.type === 'success' || result.type === 'failure') campoAgregar?.focus();
+        }}
+    >
+      <input name="nombre" class="input" placeholder={tp.nombreParticipante} maxlength={MAX_NOMBRE_PERSONA} required autocomplete="off" aria-label={tp.nombre} bind:this={campoAgregar} />
       <button class="btn" type="submit">{t.comun.agregar}</button>
     </form>
 
