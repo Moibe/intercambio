@@ -64,7 +64,7 @@
     }
   });
 
-  const CONFETI = ['#e7131a', '#fac93d', '#287cfb', '#601aba', '#138a4f'];
+  const CONFETI = ['#e7131a', '#ffc83d', '#6f2dbd', '#0aa2c0', '#138a4f'];
   const piezas = Array.from({ length: 18 }, (_, i) => ({
     x: Math.round(Math.cos((i / 18) * Math.PI * 2) * (90 + (i % 3) * 30)),
     y: Math.round(Math.sin((i / 18) * Math.PI * 2) * (60 + (i % 4) * 18)) - 40,
@@ -152,7 +152,7 @@
     </div>
   {:else}
     <div class="card centro destape">
-      <span class="chip chip-azul">{data.sorteo.nombre}</span>
+      <span class="chip chip-marca">{data.sorteo.nombre}</span>
       <div class="escena" class:escena-abierta={revelado}>
         <Regalo size={150} abierto={revelado} agitar={!revelado} />
         {#if recienAbierto}
@@ -168,7 +168,7 @@
       {#if revelado}
         <div class="resultado" in:fly={{ y: 24, duration: recienAbierto ? 500 : 0, delay: recienAbierto ? 250 : 0, easing: backOut }}>
           <p class="tenue previa">{tp.teToca}</p>
-          <p class="nombre">{data.asignacion.recibe}</p>
+          <p class="nombre"><span>{data.asignacion.recibe}</span></p>
           <p class="tenue">{tp.secreto}</p>
         </div>
       {:else}
@@ -324,7 +324,7 @@
 
   <!-- Mi lista de deseos -->
   <div class="card">
-    <h2>{tp.miLista} <span class="chip chip-azul">{data.misDeseos.length}</span></h2>
+    <h2>{tp.miLista} <span class="chip chip-marca">{data.misDeseos.length}</span></h2>
     <p class="tenue">
       {tp.miListaQue}
     </p>
@@ -357,7 +357,7 @@
   </div>
 
   <div class="card">
-    <h2>{tp.participan} <span class="chip chip-azul">{data.companeros.length}</span></h2>
+    <h2>{tp.participan} <span class="chip chip-marca">{data.companeros.length}</span></h2>
     <ul class="companeros">
       {#each data.companeros as n, i (i)}
         <li>
@@ -381,8 +381,8 @@
     align-items: center;
     gap: 12px;
     background: #fff;
-    border: 2px solid #d6e6ff;
-    border-radius: 12px;
+    border: 2px solid var(--linea);
+    border-radius: 16px;
     padding: 12px 14px;
   }
   .icono {
@@ -392,33 +392,33 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: #e6f0ff;
-    color: var(--dn-azul);
+    background: var(--morado-claro);
+    color: var(--morado);
   }
   .dato strong {
     display: block;
-    font: 700 16px/22px var(--font-headings);
-    color: var(--dn-texto);
+    font: 700 16px/22px var(--font-body);
+    color: var(--tinta);
   }
   .dato-etiqueta {
     display: block;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 18px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--dn-azul-link);
+    color: var(--morado);
   }
   .dato-extra {
     display: block;
     font-size: 14px;
     line-height: 20px;
-    font-weight: 600;
-    color: var(--dn-rojo);
+    font-weight: 700;
+    color: var(--morado);
   }
   .dato-extra.tenue {
     font-weight: 400;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
   }
 
   .centro {
@@ -461,11 +461,19 @@
     margin: 0;
   }
   .nombre {
-    font: 700 40px/48px var(--font-headings);
-    color: var(--dn-rojo);
-    margin: 4px 0 8px;
-    letter-spacing: -0.01em;
+    font: 700 44px/54px var(--font-headings);
+    font-variation-settings: var(--titulos-ajuste);
+    color: var(--tinta);
+    margin: 4px 0 10px;
+    letter-spacing: -0.02em;
     word-break: break-word;
+  }
+  /* El nombre va subrayado con el listón dorado, renglón por renglón si es largo. */
+  .nombre span {
+    padding: 0 0.14em;
+    background: linear-gradient(var(--liston), var(--liston)) no-repeat 0 84% / 100% 0.3em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .confeti {
@@ -526,20 +534,18 @@
   }
   .deseo a {
     margin-left: 8px;
-    font-weight: 700;
-    color: var(--dn-azul-link);
     white-space: nowrap;
   }
   .nota-amazon {
     display: block;
     margin-top: 6px;
     padding: 6px 10px;
-    border-left: 3px solid var(--dn-amarillo);
-    border-radius: 4px;
-    background: #fff8e1;
+    border: 2px solid var(--liston-linea);
+    border-radius: 10px;
+    background: var(--liston-claro);
     font-size: 13px;
     line-height: 18px;
-    color: var(--dn-texto);
+    color: var(--tinta);
   }
   @media (max-width: 560px) {
     .deseo-form {
@@ -548,10 +554,11 @@
   }
 
   /* Preguntas anónimas */
+  /* Las preguntas que me hicieron van en un cuadro dorado, para que no pasen de largo. */
   .card-preguntas {
-    background:
-      linear-gradient(#fffdf5, #fffdf5) padding-box,
-      linear-gradient(to bottom, rgba(250, 201, 61, 0.75), rgba(250, 201, 61, 0.15)) border-box;
+    background: #fffbec;
+    border-color: var(--liston-linea);
+    box-shadow: 0 5px 0 var(--liston-linea);
   }
   .sugerencias {
     display: flex;
@@ -561,16 +568,16 @@
   }
   .sugerencia {
     padding: 5px 12px;
-    border: 1px solid rgba(var(--dn-tema), 0.35);
+    border: 2px solid var(--morado-linea);
     border-radius: 999px;
-    background: #f3f7ff;
-    font: 13px var(--font-body);
-    color: var(--dn-azul-link);
+    background: #fff;
+    font: 600 13px var(--font-body);
+    color: var(--morado);
     cursor: pointer;
     transition: background 0.15s;
   }
   .sugerencia:hover {
-    background: #e2ecff;
+    background: var(--morado-claro);
   }
   .pregunta-form,
   .respuesta-form {
@@ -608,19 +615,19 @@
     position: relative;
     margin: 8px 0 0;
     padding: 8px 12px;
-    border-radius: 4px 12px 12px 12px;
-    background: #e6f0ff;
-    color: var(--dn-texto);
+    border-radius: 4px 14px 14px 14px;
+    background: var(--morado-claro);
+    color: var(--tinta);
   }
   .respuesta span {
     font-weight: 700;
-    color: var(--dn-azul-link);
+    color: var(--morado);
   }
   .sin-respuesta {
     margin: 6px 0 0;
     font-size: 14px;
     font-style: italic;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
   }
 
   .companeros {
@@ -637,7 +644,7 @@
     gap: 8px;
     padding: 4px 12px 4px 4px;
     border-radius: 999px;
-    background: var(--dn-gris-extra);
+    background: var(--fondo-suave);
     font-size: 15px;
     font-weight: 600;
   }

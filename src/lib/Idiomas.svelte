@@ -56,8 +56,8 @@
     align-items: center;
     gap: 6px;
     padding: 8px 10px;
-    border-radius: 8px;
-    color: var(--dn-azul-link);
+    border-radius: 10px;
+    color: var(--tinta);
     font-weight: 700;
     font-size: 15px;
     cursor: pointer;
@@ -70,10 +70,10 @@
   }
   summary:hover,
   .idiomas[open] summary {
-    background: var(--dn-gris-extra);
+    background: var(--fondo-suave);
   }
   summary:focus-visible {
-    outline: 2px solid var(--dn-azul);
+    outline: 3px solid rgba(var(--morado-rgb), 0.45);
     outline-offset: 1px;
   }
   summary svg {
@@ -94,27 +94,27 @@
     padding: 8px;
     list-style: none;
     background: #fff;
-    border-radius: 14px;
-    border-top: 5px solid var(--dn-amarillo);
+    border: 2px solid var(--linea);
+    border-radius: 16px;
     box-shadow:
-      0 24px 48px -16px rgba(var(--dn-tema), 0.55),
-      0 2px 10px rgba(0, 0, 0, 0.08);
+      0 5px 0 var(--linea),
+      0 22px 40px -18px rgba(42, 36, 56, 0.45);
   }
   a {
     display: block;
     padding: 9px 12px;
-    border-radius: 8px;
-    color: var(--dn-texto);
+    border-radius: 10px;
+    color: var(--tinta);
     font-size: 15px;
     line-height: 20px;
     text-decoration: none;
   }
   a:hover {
-    background: var(--dn-gris-extra);
+    background: var(--fondo-suave);
   }
   a[aria-current] {
-    background: #e6f0ff;
-    color: var(--dn-azul-link);
+    background: var(--morado-claro);
+    color: var(--morado);
     font-weight: 700;
   }
 

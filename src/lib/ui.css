@@ -1,22 +1,48 @@
-/* Look & feel al estilo Drawnames. Colores, tipografía, radios y sombras medidos de su CSS
-   público (2026-12-07). Sin su logo ni sus ilustraciones: los SVG del app son propios.
+/* Look propio de Intercambio: "papel de regalo y listón". Fondo blanco; tinta casi negra con un
+   punto de morado; morado uva para lo que se puede tocar; dorado de listón para el paso principal
+   de cada pantalla; y el rojo del regalo solo para el dibujo y para quitar cosas. Títulos en
+   Fraunces (con remates suaves) y texto en Figtree.
+   Cuadros y botones tienen "canto": un borde inferior grueso, como piezas que se pueden apretar.
    Va sin @layer para ganarle al base de Tailwind. */
 
 :root {
-  --dn-azul: #287cfb; /* botones normales */
-  --dn-azul-link: #0565f5; /* links */
-  --dn-tema: 75, 146, 251; /* rgb del tema: sombras y bordes degradados */
-  --dn-rojo: #e7131a; /* botón principal ("CTA") y acciones de quitar */
-  --dn-amarillo: #fac93d; /* franja de modales y acentos */
-  --dn-texto: #414141;
-  --dn-gris: #707070;
-  --dn-gris-medio: #c2c2c2;
-  --dn-gris-claro: #dedede;
-  --dn-gris-extra: #f5f5f5;
-  --dn-verde: #138a4f;
-  --font-headings: 'Poppins', 'Trebuchet MS', sans-serif;
-  --font-body: 'Noto Sans', Arial, sans-serif;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Texto y neutros */
+  --tinta: #2a2438;
+  --tinta-suave: #6d6780;
+  --marcador: #9d97ad; /* texto de ejemplo dentro de los campos */
+  --linea: #e6e0f1; /* bordes y canto de los cuadros, rayas de las listas */
+  --linea-fuerte: #cdc4e0; /* borde de los campos */
+  --fondo-suave: #f6f3fb;
+
+  /* Morado uva: botones normales, links, foco */
+  --morado: #6f2dbd;
+  --morado-fuerte: #55209a;
+  --morado-claro: #f1eafb;
+  --morado-linea: #d9c9f1;
+  --morado-rgb: 111, 45, 189;
+
+  /* Dorado del listón: el botón principal y los acentos */
+  --liston: #ffc83d;
+  --liston-fuerte: #e2a308;
+  --liston-claro: #fff5d6;
+  --liston-linea: #f5dc94;
+
+  /* Rojo del regalo: el dibujo y las acciones de quitar */
+  --regalo: #e7131a;
+  --regalo-fuerte: #b50d13;
+  --regalo-claro: #fdeeee;
+  --regalo-linea: #f6c4c6;
+
+  --verde: #138a4f;
+  --verde-claro: #e6f6ed;
+  --verde-linea: #b9e3c9;
+
+  --font-headings: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Figtree Variable', 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Remates redondeados de Fraunces. La abreviatura `font:` lo regresa a su valor normal, así que
+     va después de cada `font:` que use la letra de títulos. */
+  --titulos-ajuste: 'SOFT' 100;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* ---------- Estructura de página ---------- */
@@ -33,62 +59,68 @@
 .pagina h1,
 .pagina-ancha h1 {
   font-family: var(--font-headings);
+  font-variation-settings: var(--titulos-ajuste);
   font-weight: 700;
-  font-size: 24px;
+  font-size: 27px;
   line-height: 32px;
-  color: var(--dn-texto);
+  letter-spacing: -0.01em;
+  color: var(--tinta);
   margin: 0 0 6px;
 }
 .pagina h2,
 .pagina-ancha h2 {
   font-family: var(--font-headings);
-  font-weight: 700;
-  font-size: 18px;
+  font-variation-settings: var(--titulos-ajuste);
+  font-weight: 650;
+  font-size: 20px;
   line-height: 26px;
-  color: var(--dn-texto);
+  color: var(--tinta);
   margin: 0 0 12px;
 }
 .etiqueta {
   display: inline-block;
-  font-family: var(--font-headings);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--dn-azul-link);
+  color: var(--morado);
   margin-bottom: 4px;
 }
 .sub {
-  color: var(--dn-texto);
+  color: var(--tinta);
   margin: 0 0 24px;
 }
 .tenue {
-  color: var(--dn-gris);
+  color: var(--tinta-suave);
   font-size: 14px;
   line-height: 22px;
 }
 
+/* Links subrayados con una raya gruesa y tenue, que se enciende al pasar. */
 .pagina a:not(.btn),
 .pagina-ancha a:not(.btn) {
-  color: var(--dn-azul-link);
+  color: var(--morado);
   font-weight: 700;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(var(--morado-rgb), 0.3);
+  transition: text-decoration-color 0.15s;
 }
 .pagina a:not(.btn):hover,
 .pagina-ancha a:not(.btn):hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
-/* Tarjeta blanca con borde degradado del tema y sombra azul difusa (como las de Drawnames). */
+/* Cuadro blanco con borde lila y canto: una tarjeta gruesa sobre la mesa. */
 .card {
-  background:
-    linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(to bottom, rgba(var(--dn-tema), 0.36), rgba(var(--dn-tema), 0.06)) border-box;
-  border: 2px solid transparent;
-  border-radius: 16px;
-  box-shadow: 0 24px 48px -24px rgba(var(--dn-tema), 0.62);
+  background: #fff;
+  border: 2px solid var(--linea);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--linea);
   padding: 20px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 /* ---------- Formularios ---------- */
@@ -99,22 +131,22 @@
   margin-bottom: 16px;
 }
 .campo label {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
   line-height: 20px;
-  color: var(--dn-texto);
+  color: var(--tinta);
 }
 .input,
 .select {
   width: 100%;
   height: 48px;
   box-sizing: border-box;
-  padding: 0 18px;
+  padding: 0 16px;
   margin-top: 8px;
-  border-radius: 6px;
-  border: 1px solid var(--dn-gris-medio);
+  border-radius: 12px;
+  border: 2px solid var(--linea-fuerte);
   background-color: #fff;
-  color: var(--dn-texto);
+  color: var(--tinta);
   font: 16px var(--font-body);
   outline: none;
   transition:
@@ -128,15 +160,15 @@
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 18px;
-  --chevron-abajo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23707070' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chevron-abajo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%236d6780' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 .input::placeholder {
-  color: #9a9a9a;
+  color: var(--marcador);
 }
 .input:focus,
 .select:focus {
-  border-color: var(--dn-azul);
-  box-shadow: 0 0 0 3px rgba(var(--dn-tema), 0.22);
+  border-color: var(--morado);
+  box-shadow: 0 0 0 4px rgba(var(--morado-rgb), 0.16);
 }
 .casilla {
   display: inline-flex;
@@ -148,22 +180,27 @@
 .casilla input {
   width: 18px;
   height: 18px;
-  accent-color: var(--dn-azul);
+  accent-color: var(--morado);
 }
 
 /* ---------- Botones ---------- */
 
+/* El canto (--canto) es la sombra dura de abajo: al apretar, el botón baja y el canto casi
+   desaparece. Cada variante solo cambia colores. */
 .btn {
+  --canto: var(--morado-fuerte);
+  --canto-alto: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 48px;
   box-sizing: border-box;
-  padding: 11px 16px;
+  padding: 11px 18px;
   border: 2px solid transparent;
-  border-radius: 8px;
-  background: var(--dn-azul);
+  border-radius: 14px;
+  background: var(--morado);
+  box-shadow: 0 var(--canto-alto) 0 var(--canto);
   color: #fff;
   font: 700 16px/20px var(--font-body);
   text-decoration: none;
@@ -171,17 +208,19 @@
   white-space: nowrap;
   transition:
     filter 0.15s,
-    transform 0.15s,
+    transform 0.08s,
+    box-shadow 0.08s,
     background-color 0.15s;
 }
 .btn:hover {
-  filter: brightness(1.07);
+  filter: brightness(1.08);
 }
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(calc(var(--canto-alto) - 1px));
+  box-shadow: 0 1px 0 var(--canto);
 }
 .btn:focus-visible {
-  outline: 3px solid rgba(var(--dn-tema), 0.45);
+  outline: 3px solid rgba(var(--morado-rgb), 0.45);
   outline-offset: 2px;
 }
 .btn:disabled {
@@ -189,61 +228,82 @@
   cursor: not-allowed;
   filter: none;
   transform: none;
+  box-shadow: 0 var(--canto-alto) 0 var(--canto);
 }
-/* El botón principal de Drawnames ("Comenzar a sortear") es rojo. */
+/* El paso principal de cada pantalla ("Comenzar", "Sortear"): dorado, como el listón. */
 .btn-primario {
-  background: var(--dn-rojo);
+  --canto: var(--liston-fuerte);
+  background: var(--liston);
+  color: var(--tinta);
 }
-/* Botón a todo el ancho con el texto a la izquierda y un chevron a la derecha. */
+.btn-primario:hover {
+  filter: brightness(1.04);
+}
+/* Para confirmar que algo se quita o se reemplaza. */
+.btn-rojo {
+  --canto: var(--regalo-fuerte);
+  background: var(--regalo);
+}
+/* A todo el ancho, con el texto centrado. */
 .btn-bloque {
   display: flex;
   width: 100%;
-  justify-content: space-between;
-  text-align: left;
 }
+/* Flechita junto al texto, que se adelanta al pasar el cursor. */
 .btn-seguir::after {
   content: '';
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
-  margin-left: auto;
   background-color: currentColor;
   -webkit-mask: var(--chevron) no-repeat center / contain;
   mask: var(--chevron) no-repeat center / contain;
+  transition: transform 0.15s;
 }
-/* Invertidos: fondo blanco con borde del color. */
+.btn-seguir:hover:not(:disabled)::after {
+  transform: translateX(3px);
+}
+/* De contorno: fondo blanco, con el borde y el canto del mismo color. */
 .btn-contorno {
+  --canto: var(--morado-linea);
   background: #fff;
-  color: var(--dn-azul);
-  border-color: var(--dn-azul);
+  color: var(--morado);
+  border-color: var(--morado-linea);
 }
 .btn-peligro {
+  --canto: var(--regalo-linea);
   background: #fff;
-  color: var(--dn-rojo);
-  border-color: var(--dn-rojo);
+  color: var(--regalo);
+  border-color: var(--regalo-linea);
 }
-.btn-contorno:hover,
+.btn-contorno:hover {
+  filter: none;
+  background: var(--morado-claro);
+}
 .btn-peligro:hover {
   filter: none;
-  background: var(--dn-gris-extra);
+  background: var(--regalo-claro);
 }
 .btn-chico {
+  --canto-alto: 3px;
   min-height: 36px;
-  padding: 6px 12px;
+  padding: 5px 12px;
   font-size: 14px;
-  border-radius: 6px;
+  border-radius: 10px;
 }
-/* Acción discreta en texto rojo, como el "quitar" de Drawnames. */
+/* Acción discreta en texto rojo, para quitar. */
 .btn-quitar {
   background: none;
   border: 0;
   padding: 4px 6px;
-  color: var(--dn-rojo);
+  color: var(--regalo);
   font: 700 14px var(--font-body);
   cursor: pointer;
 }
 .btn-quitar:hover {
   text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .fila {
@@ -274,7 +334,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--dn-gris-claro);
+  border-bottom: 2px solid var(--linea);
   flex-wrap: wrap;
 }
 .lista > li:last-child {
@@ -295,7 +355,8 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  font: 700 15px var(--font-headings);
+  font: 800 15px var(--font-body);
+  letter-spacing: 0.02em;
   color: #fff;
 }
 .avatar-chico {
@@ -308,66 +369,68 @@
   display: inline-block;
   padding: 1px 10px;
   border-radius: 999px;
+  font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 20px;
-  background: var(--dn-gris-extra);
-  color: var(--dn-gris);
+  letter-spacing: 0;
+  background: var(--fondo-suave);
+  color: var(--tinta-suave);
   white-space: nowrap;
 }
 .chip-ok {
-  background: #e2f5ea;
-  color: var(--dn-verde);
+  background: var(--verde-claro);
+  color: var(--verde);
 }
-.chip-azul {
-  background: #e6f0ff;
-  color: var(--dn-azul-link);
+.chip-marca {
+  background: var(--morado-claro);
+  color: var(--morado);
 }
 .chip-aviso {
-  background: #fff4d4;
-  color: #8a6400;
+  background: var(--liston-claro);
+  color: #7a5600;
 }
 
 .aviso {
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: 14px;
   margin-bottom: 20px;
-  border-left: 4px solid;
+  border: 2px solid;
   font-size: 15px;
 }
 .aviso-error {
-  background: #fdecec;
-  border-color: var(--dn-rojo);
+  background: var(--regalo-claro);
+  border-color: var(--regalo-linea);
 }
 .aviso-ok {
-  background: #e2f5ea;
-  border-color: var(--dn-verde);
+  background: var(--verde-claro);
+  border-color: var(--verde-linea);
 }
 .aviso-info {
-  background: #fff6dc;
-  border-color: var(--dn-amarillo);
+  background: var(--liston-claro);
+  border-color: var(--liston-linea);
 }
 
 .link-caja {
   display: block;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
-  color: var(--dn-gris);
+  color: var(--tinta-suave);
   word-break: break-all;
 }
 .link-palabras {
   white-space: nowrap;
   font-weight: 700;
-  color: var(--dn-texto);
+  color: var(--tinta);
 }
 
-/* Pasos numerados */
+/* Pasos numerados: cada número va en una moneda dorada. */
 .pasos {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 .paso {
   display: flex;
@@ -381,28 +444,31 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--dn-azul);
-  color: #fff;
-  font: 700 16px var(--font-headings);
+  background: var(--liston);
+  box-shadow: 0 3px 0 var(--liston-fuerte);
+  color: var(--tinta);
+  font: 700 17px var(--font-headings);
+  font-variation-settings: var(--titulos-ajuste);
 }
 .paso h3 {
-  font: 700 16px/22px var(--font-headings);
+  font: 650 17px/22px var(--font-headings);
+  font-variation-settings: var(--titulos-ajuste);
   margin: 6px 0 2px;
-  color: var(--dn-texto);
+  color: var(--tinta);
 }
 .paso p {
   margin: 0;
-  color: var(--dn-gris);
+  color: var(--tinta-suave);
   font-size: 15px;
   line-height: 24px;
 }
 
-/* ---------- Modal (franja amarilla arriba, como los de Drawnames) ---------- */
+/* ---------- Modal ---------- */
 
 .modal-fondo {
   position: fixed;
   inset: 0;
-  background: rgba(40, 40, 60, 0.45);
+  background: rgba(42, 36, 56, 0.55);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -412,26 +478,29 @@
 .modal {
   width: min(360px, 100%);
   box-sizing: border-box;
-  background: #f7f7f7;
-  border-radius: 10px;
-  border-top: 10px solid var(--dn-amarillo);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-  padding: 16px 24px 22px;
-  color: var(--dn-texto);
+  background: #fff;
+  border: 2px solid var(--linea);
+  border-radius: 22px;
+  box-shadow:
+    0 6px 0 var(--linea-fuerte),
+    0 30px 60px -20px rgba(42, 36, 56, 0.6);
+  padding: 22px 22px 24px;
+  color: var(--tinta);
 }
 .modal h3 {
-  font: 700 18px/26px var(--font-headings);
-  margin: 4px 0 6px;
+  font: 650 20px/26px var(--font-headings);
+  font-variation-settings: var(--titulos-ajuste);
+  margin: 0 0 8px;
 }
 .modal p {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-size: 15px;
   line-height: 24px;
 }
 .modal-acciones {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 @media (max-width: 520px) {

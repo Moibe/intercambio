@@ -1,5 +1,5 @@
 // Avatares de iniciales: cada nombre siempre cae en el mismo color de la paleta del app.
-const COLORES = ['#287cfb', '#e7131a', '#601aba', '#138a4f', '#f28c28', '#0aa2c0', '#d6336c'];
+const COLORES = ['#6f2dbd', '#e7131a', '#3b5bdb', '#138a4f', '#e8790c', '#0a94b0', '#d6336c'];
 
 export function iniciales(nombre: string): string {
 	const partes = nombre.trim().split(/\s+/).filter(Boolean);

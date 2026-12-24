@@ -62,7 +62,7 @@
   .contacto {
     margin: 0;
     padding-top: 16px;
-    border-top: 1px solid var(--dn-gris-claro);
+    border-top: 2px solid var(--linea);
     overflow-wrap: anywhere;
   }
 </style>

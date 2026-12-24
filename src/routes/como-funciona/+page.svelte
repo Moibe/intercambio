@@ -42,7 +42,7 @@
     display: flex;
     gap: 16px;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 20px;
   }
   .encabezado .sub {
     margin-bottom: 0;

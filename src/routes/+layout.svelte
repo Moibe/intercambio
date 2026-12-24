@@ -1,12 +1,11 @@
 <script lang="ts">
-  // Tailwind v4 + tokens de shadcn, y encima el look al estilo Drawnames (src/lib/ui.css).
+  // Tailwind v4 + tokens de shadcn, y encima el look propio de la app (src/lib/ui.css).
   // Los estilos :global de abajo van sin @layer, así que pisan el @layer base de Tailwind.
+  // Tipografías servidas desde aquí mismo (nada se pide a Google): Figtree para el texto y
+  // Fraunces, con su eje de remates suaves, para los títulos.
   import '../app.css';
-  import '@fontsource/noto-sans/400.css';
-  import '@fontsource/noto-sans/600.css';
-  import '@fontsource/noto-sans/700.css';
-  import '@fontsource/poppins/600.css';
-  import '@fontsource/poppins/700.css';
+  import '@fontsource-variable/figtree';
+  import '@fontsource-variable/fraunces/soft.css';
   import '$lib/ui.css';
   import type { Snippet } from 'svelte';
   import { beforeNavigate } from '$app/navigation';
@@ -77,7 +76,7 @@
   }
   :global(body) {
     background: #fff;
-    color: var(--dn-texto);
+    color: var(--tinta);
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 26px;
@@ -94,24 +93,22 @@
   }
 
   /* Contenido sobre fondo blanco; transparente para que se vean las figuritas de <Temporada />
-     (nieve, corazones, flores...) que caen detrás. Sube 16px para pasar por debajo de las esquinas del encabezado. */
+     (nieve, corazones, flores...) que caen detrás. */
   main {
     flex: 1;
-    margin-top: -16px;
-    padding: 52px 20px 64px;
+    padding: 36px 20px 48px;
   }
 
   footer {
     position: relative;
-    margin-top: -16px;
     background: #fff;
-    border-top: 1px solid #ececf3;
+    border-top: 2px solid var(--linea);
     text-align: center;
     padding: 22px 16px 26px;
   }
   footer p {
     margin: 0;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
     font-size: 14px;
   }
   .legales {
@@ -126,7 +123,7 @@
     padding: 4px 2px;
     border: 0;
     background: none;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
     font: inherit;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -134,12 +131,12 @@
   }
   .legales a:hover,
   .legales button:hover {
-    color: var(--dn-azul-link);
+    color: var(--morado);
   }
 
   @media (max-width: 520px) {
     main {
-      padding: 40px 16px 56px;
+      padding: 24px 16px 40px;
     }
   }
 </style>

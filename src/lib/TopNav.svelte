@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Encabezado blanco con esquinas inferiores redondeadas y sombra suave, al estilo Drawnames:
-  // logo a la izquierda, links en azul y negrita a la derecha.
+  // Encabezado blanco con una raya lila abajo: el regalo y el nombre a la izquierda, los links a
+  // la derecha (en tinta; el de la página actual, en morado sobre una pastilla clara).
   import { page } from '$app/state';
   import { idiomaActual, textos } from '$lib/i18n/actual';
   import { ruta } from '$lib/i18n/idiomas';
@@ -37,10 +37,8 @@
     position: relative;
     z-index: 2;
     background: #fff;
-    padding: 14px 20px;
-    border-bottom-left-radius: 16px;
-    border-bottom-right-radius: 16px;
-    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.16);
+    padding: 12px 20px;
+    border-bottom: 2px solid var(--linea);
   }
   .cabecera-fila {
     max-width: 980px;
@@ -57,9 +55,10 @@
     text-decoration: none;
   }
   .marca-texto {
-    font: 700 22px/1 var(--font-headings);
-    color: var(--dn-texto);
-    letter-spacing: -0.01em;
+    font: 700 25px/1 var(--font-headings);
+    font-variation-settings: var(--titulos-ajuste);
+    color: var(--tinta);
+    letter-spacing: -0.015em;
   }
   .nav {
     display: flex;
@@ -68,8 +67,8 @@
   }
   .nav-link {
     padding: 8px 12px;
-    border-radius: 8px;
-    color: var(--dn-azul-link);
+    border-radius: 10px;
+    color: var(--tinta);
     font-weight: 700;
     font-size: 15px;
     text-decoration: none;
@@ -77,18 +76,23 @@
     transition: background 0.15s;
   }
   .nav-link:hover {
-    background: var(--dn-gris-extra);
+    background: var(--fondo-suave);
   }
   .nav-link[aria-current='page'] {
-    background: #e6f0ff;
+    background: var(--morado-claro);
+    color: var(--morado);
+  }
+  .nav-link:focus-visible {
+    outline: 3px solid rgba(var(--morado-rgb), 0.45);
+    outline-offset: 1px;
   }
 
   @media (max-width: 520px) {
     .cabecera {
-      padding: 10px 14px;
+      padding: 9px 14px;
     }
     .marca-texto {
-      font-size: 18px;
+      font-size: 20px;
     }
     .nav-link {
       padding: 6px 8px;

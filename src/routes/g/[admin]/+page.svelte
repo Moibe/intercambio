@@ -358,7 +358,7 @@
 
   <!-- Participantes -->
   <div class="card">
-    <h2>{tp.participantes} <span class="chip chip-azul">{data.miembros.length}</span></h2>
+    <h2>{tp.participantes} <span class="chip chip-marca">{data.miembros.length}</span></h2>
     {#if form?.error && form?.enParticipantes}
       <div class="aviso aviso-error">{form.error}</div>
     {/if}
@@ -620,7 +620,7 @@
             <div class="fila">
               <strong>{s.nombre}</strong>
               <span class="tenue">{fecha(s.creado)}</span>
-              {#if i === 0}<span class="chip chip-azul">{tp.vigente}</span>{/if}
+              {#if i === 0}<span class="chip chip-marca">{tp.vigente}</span>{/if}
               {#if !s.sinRepetir}<span class="chip chip-aviso">{tp.repeticiones}</span>{/if}
             </div>
             <button class="btn-quitar" type="button" onclick={() => borrarSorteo(s.id, s.nombre)}>
@@ -700,16 +700,16 @@
     margin: -2px 0;
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 10px;
     background: none;
-    color: var(--dn-azul-link);
+    color: var(--morado);
     cursor: pointer;
   }
   .lapiz:hover {
-    background: var(--dn-gris-extra);
+    background: var(--morado-claro);
   }
   .lapiz:focus-visible {
-    outline: 3px solid rgba(var(--dn-tema), 0.45);
+    outline: 3px solid rgba(var(--morado-rgb), 0.45);
     outline-offset: 2px;
   }
   .renombrar .input {
@@ -724,9 +724,11 @@
   .link-admin .tenue {
     margin: -6px 0 10px;
   }
+  /* El link del organizador va en una caja punteada, como un cupón que hay que guardar. */
   .link-admin .link-caja {
-    background: var(--dn-gris-extra);
-    border-radius: 6px;
+    background: var(--fondo-suave);
+    border: 2px dashed var(--linea-fuerte);
+    border-radius: 12px;
     padding: 10px 12px;
     margin-bottom: 12px;
   }
@@ -773,7 +775,7 @@
     margin-bottom: 6px;
   }
   .acciones {
-    gap: 6px;
+    gap: 8px 6px;
   }
   .excl-form {
     display: grid;
@@ -788,7 +790,7 @@
   .excl-texto {
     font-weight: 600;
     font-size: 14px;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
   }
   .excl-form .casilla {
     grid-column: 1 / 3;
@@ -813,7 +815,7 @@
   .card > .luego {
     margin: 16px 0 0;
     padding-top: 14px;
-    border-top: 1px solid var(--dn-gris-claro);
+    border-top: 2px solid var(--linea);
   }
   .estado-sorteo strong {
     font-weight: 700;
@@ -829,7 +831,7 @@
     border: 0;
     background: none;
     font: 700 15px var(--font-body);
-    color: var(--dn-azul-link);
+    color: var(--morado);
     cursor: pointer;
   }
   .mas-opciones:hover {
@@ -840,7 +842,7 @@
     gap: 22px;
     margin-top: 18px;
     padding-top: 18px;
-    border-top: 1px solid var(--dn-gris-claro);
+    border-top: 2px solid var(--linea);
   }
   .opciones .mas-opciones {
     margin-top: 0;
@@ -848,7 +850,8 @@
   }
   .opcion h3 {
     margin: 0 0 4px;
-    font: 700 16px/24px var(--font-headings);
+    font: 650 17px/24px var(--font-headings);
+    font-variation-settings: var(--titulos-ajuste);
   }
   .opcion > .tenue {
     margin: 0 0 12px;
@@ -872,17 +875,20 @@
     background-position: right 10px center;
     background-size: 16px;
     border-right: 0;
-    border-radius: 6px 0 0 6px;
+    border-radius: 12px 0 0 12px;
     font-weight: 600;
   }
   .con-signo .input {
     flex: 1;
     min-width: 0;
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 12px 12px 0;
   }
+  /* Con el foco, la moneda cierra su borde derecho encimándolo al del campo, sin mover nada. */
   .con-signo .moneda:focus {
     position: relative;
-    border-right: 1px solid var(--dn-azul);
+    z-index: 1;
+    margin-right: -2px;
+    border-right: 2px solid var(--morado);
   }
   @media (max-width: 520px) {
     .detalles-form {

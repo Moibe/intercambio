@@ -185,15 +185,16 @@
     box-sizing: border-box;
     padding: 14px 20px 18px;
     background: #fff;
-    border: 1px solid var(--dn-gris-claro);
-    border-top: 8px solid var(--dn-amarillo);
-    border-radius: 12px;
-    box-shadow: 0 10px 44px rgba(40, 40, 60, 0.34);
+    border: 2px solid var(--linea);
+    border-radius: 20px;
+    box-shadow:
+      0 5px 0 var(--linea-fuerte),
+      0 18px 50px rgba(42, 36, 56, 0.34);
     font-size: 14px;
     line-height: 21px;
   }
   .cookies:focus-visible {
-    outline: 3px solid rgba(var(--dn-tema), 0.45);
+    outline: 3px solid rgba(var(--morado-rgb), 0.45);
     outline-offset: 2px;
   }
   .contenido {
@@ -202,7 +203,8 @@
   }
   h2 {
     margin: 0 0 4px;
-    font: 700 17px/24px var(--font-headings);
+    font: 650 19px/24px var(--font-headings);
+    font-variation-settings: var(--titulos-ajuste);
   }
   .con-cerrar h2 {
     padding-right: 36px;
@@ -217,12 +219,15 @@
     margin-top: 6px;
   }
   a {
-    color: var(--dn-azul-link);
+    color: var(--morado);
     font-weight: 700;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(var(--morado-rgb), 0.3);
   }
   a:hover {
-    text-decoration: underline;
+    text-decoration-color: currentColor;
   }
 
   ul {
@@ -234,11 +239,11 @@
   }
   li {
     padding: 10px 14px;
-    border-radius: 8px;
-    background: var(--dn-gris-extra);
+    border-radius: 12px;
+    background: var(--fondo-suave);
   }
   li p {
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
   }
   .tipo {
     display: flex;
@@ -256,7 +261,7 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: var(--dn-azul);
+    accent-color: var(--morado);
     cursor: pointer;
   }
 
@@ -286,11 +291,11 @@
     border: 0;
     border-radius: 50%;
     background: none;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
     cursor: pointer;
   }
   .cerrar:hover {
-    background: var(--dn-gris-extra);
+    background: var(--fondo-suave);
   }
   .cerrar svg {
     width: 20px;

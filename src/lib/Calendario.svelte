@@ -239,20 +239,20 @@
     white-space: nowrap;
   }
   .disparador.vacio span {
-    color: #9a9a9a;
+    color: var(--marcador);
   }
   .disparador svg {
     flex: none;
     width: 20px;
     height: 20px;
     fill: none;
-    stroke: var(--dn-azul);
+    stroke: var(--morado);
     stroke-width: 1.8;
     stroke-linecap: round;
   }
   .disparador.activo {
-    border-color: var(--dn-azul);
-    box-shadow: 0 0 0 3px rgba(var(--dn-tema), 0.22);
+    border-color: var(--morado);
+    box-shadow: 0 0 0 4px rgba(var(--morado-rgb), 0.16);
   }
 
   .calendario {
@@ -264,11 +264,11 @@
     box-sizing: border-box;
     padding: 18px 16px 12px;
     background: #fff;
-    border-radius: 16px;
-    border-top: 5px solid var(--dn-amarillo);
+    border: 2px solid var(--linea);
+    border-radius: 18px;
     box-shadow:
-      0 24px 48px -16px rgba(var(--dn-tema), 0.55),
-      0 2px 10px rgba(0, 0, 0, 0.08);
+      0 5px 0 var(--linea),
+      0 22px 40px -18px rgba(42, 36, 56, 0.45);
   }
 
   .cal-cabeza {
@@ -278,8 +278,9 @@
     margin-bottom: 12px;
   }
   .cal-cabeza strong {
-    font: 600 17px var(--font-headings);
-    color: var(--dn-texto);
+    font: 650 18px var(--font-headings);
+    font-variation-settings: var(--titulos-ajuste);
+    color: var(--tinta);
   }
   .cal-flecha {
     width: 36px;
@@ -288,12 +289,12 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: var(--dn-gris-extra);
+    background: var(--fondo-suave);
     cursor: pointer;
     transition: background 0.15s;
   }
   .cal-flecha:hover:not(:disabled) {
-    background: rgba(var(--dn-tema), 0.16);
+    background: var(--morado-claro);
   }
   .cal-flecha:disabled {
     opacity: 0.35;
@@ -303,7 +304,7 @@
     width: 18px;
     height: 18px;
     fill: none;
-    stroke: var(--dn-texto);
+    stroke: var(--tinta);
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -319,7 +320,7 @@
     text-align: center;
     font-size: 12px;
     font-weight: 600;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
     padding-bottom: 6px;
   }
   .cal-dias {
@@ -335,26 +336,26 @@
     border-radius: 50%;
     background: transparent;
     font: 15px var(--font-body);
-    color: var(--dn-texto);
+    color: var(--tinta);
     cursor: pointer;
     transition:
       background 0.12s,
       color 0.12s;
   }
   .cal-dia:hover:not(:disabled):not(.elegido) {
-    background: rgba(var(--dn-tema), 0.14);
+    background: var(--morado-claro);
   }
   .cal-dia:focus-visible {
-    outline: 2px solid var(--dn-azul);
+    outline: 2px solid var(--morado);
     outline-offset: 1px;
   }
   .cal-dia:disabled {
-    color: var(--dn-gris-medio);
+    color: var(--linea-fuerte);
     cursor: default;
   }
   .cal-dia.hoy {
     font-weight: 700;
-    color: var(--dn-azul);
+    color: var(--morado);
   }
   .cal-dia.hoy::after {
     content: '';
@@ -368,10 +369,10 @@
     background: currentColor;
   }
   .cal-dia.elegido {
-    background: var(--dn-azul);
+    background: var(--morado);
     color: #fff;
     font-weight: 700;
-    box-shadow: 0 6px 14px -4px rgba(var(--dn-tema), 0.9);
+    box-shadow: 0 3px 0 var(--morado-fuerte);
   }
 
   .cal-pie {
@@ -379,20 +380,20 @@
     justify-content: space-between;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--dn-gris-claro);
+    border-top: 2px solid var(--linea);
   }
   .cal-texto {
     border: 0;
     background: none;
     padding: 6px 4px;
     font: 600 14px var(--font-body);
-    color: var(--dn-azul-link);
+    color: var(--morado);
     cursor: pointer;
   }
   .cal-texto:hover {
     text-decoration: underline;
   }
   .cal-quitar {
-    color: var(--dn-rojo);
+    color: var(--regalo);
   }
 </style>

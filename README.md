@@ -1,6 +1,6 @@
 # intercambio
 
-App de intercambio de regalos para la familia (estilo Drawnames, hecho a la medida).
+App de intercambio de regalos para la familia, el trabajo y los amigos, hecha a la medida y con look propio (papel de regalo y listón: morado, dorado y el regalo rojo).
 
 - Grupos con link de organizador; cada participante tiene su propio link (sin cuentas).
 - Exclusiones (quién no puede regalarle a quién, en uno o ambos sentidos).

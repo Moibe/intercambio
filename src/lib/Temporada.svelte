@@ -48,7 +48,7 @@
     calabaza: '30deg'
   };
 
-  const COLORES_CONFETI = ['#287cfb', '#e7131a', '#fac93d', '#138a4f', '#601aba'];
+  const COLORES_CONFETI = ['#0aa2c0', '#e7131a', '#ffc83d', '#138a4f', '#6f2dbd'];
   const ROSAS = {
     'rosa-roja': { flor: '#e7131a', trazo: '#a30d12' },
     'rosa-clara': { flor: '#ff6fa3', trazo: '#d6336c' }

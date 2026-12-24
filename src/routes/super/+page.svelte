@@ -17,7 +17,7 @@
   const ESTADO = {
     abandonado: { texto: 'abandonado', clase: 'chip-peligro' },
     'sin-sortear': { texto: 'sin sortear', clase: '' },
-    'en-curso': { texto: 'en curso', clase: 'chip-azul' },
+    'en-curso': { texto: 'en curso', clase: 'chip-marca' },
     completo: { texto: 'todos vieron', clase: 'chip-ok' }
   } as const;
 
@@ -279,6 +279,9 @@
   .entrar {
     text-align: center;
   }
+  .entrar :global(.regalo) {
+    margin: 0 auto 8px;
+  }
   .entrar h1 {
     margin: 4px 0 18px;
   }
@@ -307,19 +310,20 @@
   }
   .total {
     background: #fff;
-    border: 2px solid #d6e6ff;
-    border-radius: 12px;
+    border: 2px solid var(--linea);
+    border-radius: 16px;
     padding: 14px 12px;
     text-align: center;
   }
   .total strong {
     display: block;
-    font: 700 28px/34px var(--font-headings);
-    color: var(--dn-texto);
+    font: 700 30px/34px var(--font-headings);
+    font-variation-settings: var(--titulos-ajuste);
+    color: var(--tinta);
   }
   .total span {
     font-size: 13px;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
   }
 
   .controles {
@@ -336,21 +340,21 @@
     gap: 6px;
   }
   .filtro {
-    border: 1px solid var(--dn-gris-claro);
+    border: 2px solid var(--linea);
     background: #fff;
     border-radius: 999px;
-    padding: 4px 12px;
+    padding: 3px 12px;
     font: 600 14px var(--font-body);
-    color: var(--dn-texto);
+    color: var(--tinta);
     cursor: pointer;
   }
   .filtro.activo {
-    background: #e6f0ff;
-    border-color: var(--dn-azul);
-    color: var(--dn-azul-link);
+    background: var(--morado-claro);
+    border-color: var(--morado);
+    color: var(--morado);
   }
   .cuenta {
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
     font-weight: 400;
   }
   .buscar {
@@ -381,8 +385,8 @@
     gap: 14px;
   }
   :global(.chip-peligro) {
-    background: #fde4e4;
-    color: #b40f14;
+    background: var(--regalo-claro);
+    color: var(--regalo-fuerte);
   }
   code {
     font-size: 14px;

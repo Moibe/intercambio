@@ -20,7 +20,7 @@
   role="img"
   aria-label={textos().regalo}
 >
-  <ellipse cx="60" cy="110" rx="40" ry="5" fill="rgba(65,65,65,.14)" />
+  <ellipse cx="60" cy="110" rx="40" ry="5" fill="rgba(42,36,56,.14)" />
   <!-- caja -->
   <rect x="22" y="54" width="76" height="52" rx="6" fill="#e7131a" />
   <rect x="22" y="54" width="76" height="7" fill="rgba(0,0,0,.14)" />
@@ -29,8 +29,8 @@
   <!-- destellos (solo al abrir) -->
   <g class="destellos" fill="#fac93d">
     <path d="M60 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
-    <path d="M30 26l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#287cfb" />
-    <path d="M92 24l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#287cfb" />
+    <path d="M30 26l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#6f2dbd" />
+    <path d="M92 24l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#6f2dbd" />
   </g>
   <!-- tapa con moño -->
   <g class="tapa">

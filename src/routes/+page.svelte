@@ -57,7 +57,7 @@
         {#each t.inicio.beneficios as b (b)}
           <li>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="11" fill="#287cfb" />
+              <circle cx="12" cy="12" r="11" />
               <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span>{b}</span>
@@ -69,7 +69,7 @@
     <div class="card hero-card" class:fuera={!aLaVista} bind:this={cuadro}>
       <svg class="haz" width="0" height="0" fill="none" aria-hidden="true">
         {#each TRAZOS as { rayas, brillo, grosor } (rayas)}
-          <rect width="100%" height="100%" rx="15" pathLength="100" stroke-dasharray={rayas} stroke-opacity={brillo} stroke-width={grosor} />
+          <rect width="100%" height="100%" rx="19" pathLength="100" stroke-dasharray={rayas} stroke-opacity={brillo} stroke-width={grosor} />
         {/each}
       </svg>
       <h2>{t.inicio.crea}</h2>
@@ -154,15 +154,16 @@
     margin-bottom: 40px;
   }
   .hero-texto h1 {
-    font-size: 32px;
-    line-height: 40px;
-    margin: 18px 0 8px;
+    font-size: 40px;
+    line-height: 46px;
+    letter-spacing: -0.02em;
+    margin: 18px 0 10px;
   }
   .lema {
     margin: 0 0 20px;
     font-size: 18px;
     line-height: 28px;
-    color: var(--dn-gris);
+    color: var(--tinta-suave);
   }
   .beneficios {
     list-style: none;
@@ -181,13 +182,16 @@
     flex-shrink: 0;
     margin-top: 2px;
   }
+  .beneficios circle {
+    fill: var(--morado);
+  }
   .hero-card {
     position: relative;
     margin-bottom: 0;
   }
 
   /* El haz corre por en medio del borde de 2px del cuadro: por eso el dibujo sale 1px por lado y
-     las esquinas son de 15 (las del cuadro miden 16 por fuera). Espera 7 s y después da una vuelta
+     las esquinas son de 19 (las del cuadro miden 20 por fuera). Espera 7 s y después da una vuelta
      cada 20 s; la vuelta dura el primer 13 % del ciclo (2,6 s). */
   .haz {
     position: absolute;
@@ -197,7 +201,7 @@
     height: calc(100% + 2px);
     overflow: visible;
     pointer-events: none;
-    stroke: var(--dn-amarillo);
+    stroke: var(--liston);
     stroke-linecap: round;
     filter: drop-shadow(0 0 2px rgba(255, 176, 0, 0.9)) drop-shadow(0 0 7px rgba(250, 201, 61, 0.85));
   }
@@ -251,8 +255,8 @@
       gap: 24px;
     }
     .hero-texto h1 {
-      font-size: 26px;
-      line-height: 34px;
+      font-size: 30px;
+      line-height: 36px;
     }
   }
 </style>
