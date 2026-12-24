@@ -2,6 +2,8 @@
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
   import { onMount, tick, untrack } from 'svelte';
+  import { prefersReducedMotion } from 'svelte/motion';
+  import { fly } from 'svelte/transition';
   import Calendario from '$lib/Calendario.svelte';
   import Confirmar from '$lib/Confirmar.svelte';
   import Regalo from '$lib/Regalo.svelte';
@@ -32,6 +34,17 @@
   const sinAsignacion = $derived(
     ultimo ? data.miembros.filter((m) => !data.vistos.some((v) => v.daId === m.id)) : []
   );
+
+  // Los cuadros aparecen conforme hay con qué llenarlos: el de exclusiones y el de sorteo, hasta
+  // que hay al menos dos participantes (con menos no hay a quién excluir ni qué sortear). El de
+  // sorteo se queda además siempre que ya exista uno, aunque después se quite gente: ahí están su
+  // estado y la forma de volver a sortear.
+  const hayDos = $derived(data.miembros.length >= 2);
+  const verSorteo = $derived(hayDos || !!ultimo);
+  // Entrada suave de un cuadro que aparece con la página ya abierta (al cargarla no se anima), para
+  // que se note que hay un paso nuevo. Sin movimiento si el aparato pide reducirlo.
+  const entrada = (retraso = 0) =>
+    prefersReducedMotion.current ? { duration: 0 } : { y: 14, duration: 320, delay: retraso };
 
   // Casi en tiempo real: cada pocos segundos vuelve a pedir los datos (quién ya abrió su
   // resultado, deseos, etc.) mientras la pestaña esté a la vista, y al volver a ella.
@@ -260,7 +273,8 @@
     </button>
   </div>
 
-  {#if form?.error && !form?.enSorteo && !form?.enParticipantes}
+  <!-- Los avisos del sorteo salen en su cuadro; si ese cuadro no está a la vista, salen aquí. -->
+  {#if form?.error && !(form?.enSorteo && verSorteo) && !form?.enParticipantes}
     <div class="aviso aviso-error">{form.error}</div>
   {/if}
   {#if ultimo}
@@ -439,13 +453,17 @@
         {/each}
       </ul>
     {/if}
+    <!-- Lo que sigue todavía no se ve: se avisa aquí para que no parezca que el panel acaba. -->
+    {#if !verSorteo}
+      <p class="tenue luego">{tp.luegoSorteo}</p>
+    {/if}
   </div>
 
   <!-- Exclusiones -->
-  <div class="card">
-    <h2>{tp.exclusiones}</h2>
-    <p class="tenue">{tp.exclusionesQue}</p>
-    {#if data.miembros.length >= 2}
+  {#if hayDos}
+    <div class="card" in:fly={entrada()}>
+      <h2>{tp.exclusiones}</h2>
+      <p class="tenue">{tp.exclusionesQue}</p>
       <form method="POST" action="?/excluir" use:enhance class="excl-form">
         <select name="a" class="select" required aria-label={tp.quien}>
           <option value="">{tp.quienOpcion}</option>
@@ -459,38 +477,38 @@
         <label class="casilla"><input type="checkbox" name="mutua" checked /> {tp.ambos}</label>
         <button class="btn" type="submit">{tp.agregarExclusion}</button>
       </form>
-    {/if}
-    {#if ultimo}
-      <p class="tenue pista">
-        {tp.yaSorteaste}
-      </p>
-    {/if}
+      {#if ultimo}
+        <p class="tenue pista">
+          {tp.yaSorteaste}
+        </p>
+      {/if}
 
-    {#if data.exclusiones.length === 0}
-      <p class="tenue vacio">{tp.sinExclusiones}</p>
-    {:else}
-      <ul class="lista">
-        {#each data.exclusiones as e (e.id)}
-          <li>
-            <div class="excl-par">
-              <span class="avatar avatar-chico" style="background:{colorAvatar(nombreDe(e.miembroId))}">{iniciales(nombreDe(e.miembroId))}</span>
-              <strong>{nombreDe(e.miembroId)}</strong>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-label={tp.noRegala}>
-                <circle cx="12" cy="12" r="9" fill="none" stroke="#e7131a" stroke-width="2.4" />
-                <path d="M6 18L18 6" stroke="#e7131a" stroke-width="2.4" stroke-linecap="round" />
-              </svg>
-              <span class="avatar avatar-chico" style="background:{colorAvatar(nombreDe(e.excluidoId))}">{iniciales(nombreDe(e.excluidoId))}</span>
-              <strong>{nombreDe(e.excluidoId)}</strong>
-            </div>
-            <form method="POST" action="?/quitarExclusion" use:enhance>
-              <input type="hidden" name="id" value={e.id} />
-              <button class="btn-quitar" type="submit">{t.comun.quitar}</button>
-            </form>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
+      {#if data.exclusiones.length === 0}
+        <p class="tenue vacio">{tp.sinExclusiones}</p>
+      {:else}
+        <ul class="lista">
+          {#each data.exclusiones as e (e.id)}
+            <li>
+              <div class="excl-par">
+                <span class="avatar avatar-chico" style="background:{colorAvatar(nombreDe(e.miembroId))}">{iniciales(nombreDe(e.miembroId))}</span>
+                <strong>{nombreDe(e.miembroId)}</strong>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-label={tp.noRegala}>
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="#e7131a" stroke-width="2.4" />
+                  <path d="M6 18L18 6" stroke="#e7131a" stroke-width="2.4" stroke-linecap="round" />
+                </svg>
+                <span class="avatar avatar-chico" style="background:{colorAvatar(nombreDe(e.excluidoId))}">{iniciales(nombreDe(e.excluidoId))}</span>
+                <strong>{nombreDe(e.excluidoId)}</strong>
+              </div>
+              <form method="POST" action="?/quitarExclusion" use:enhance>
+                <input type="hidden" name="id" value={e.id} />
+                <button class="btn-quitar" type="submit">{t.comun.quitar}</button>
+              </form>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  {/if}
 
   <!-- Sorteo -->
   <!-- El formulario (nombre + Guardar + Sortear). "Guardar" solo guarda el nombre (formaction).
@@ -538,57 +556,59 @@
     </form>
   {/snippet}
 
-  <div class="card" id="sorteo">
-    <h2>{tp.sorteo}</h2>
-    {#if form?.error && form?.enSorteo}
-      <div class="aviso aviso-error">{form.error}</div>
-    {/if}
-    {#if !ultimo}
-      <p class="tenue">{tp.cuandoEsten}</p>
-      {@render formSorteo()}
-    {:else}
-      <p class="tenue"><Rico texto={tp.vigenteDel(ultimo.nombre, fecha(ultimo.creado))} /></p>
-      {#if sinAsignacion.length > 0}
-        <button class="btn btn-primario btn-bloque btn-seguir" type="button" onclick={rehacerSorteo}>
-          {tp.volverASortearEste(ultimo.nombre)}
-        </button>
+  {#if verSorteo}
+    <div class="card" id="sorteo" in:fly={entrada(110)}>
+      <h2>{tp.sorteo}</h2>
+      {#if form?.error && form?.enSorteo}
+        <div class="aviso aviso-error">{form.error}</div>
       {/if}
-    {/if}
-    <p class="tenue nota">
-      {tp.tuParticipas}
-    </p>
-
-    <!-- Ya sorteado: lo de volver a sortear queda guardado detrás de un enlace -->
-    {#if ultimo}
-      {#if !opcionesAbiertas}
-        <button class="mas-opciones" type="button" onclick={() => (masOpciones = true)}>
-          {sinAsignacion.length > 0 ? tp.empezarOtro : tp.volverOEmpezar}
-        </button>
+      {#if !ultimo}
+        <p class="tenue">{tp.cuandoEsten}</p>
+        {@render formSorteo()}
       {:else}
-        <div class="opciones">
-          {#if sinAsignacion.length === 0}
-            <div class="opcion">
-              <h3>{tp.volverASortearEste(ultimo.nombre)}</h3>
-              <p class="tenue">
-                {tp.volverQue}
-              </p>
-              <button class="btn btn-contorno btn-bloque" type="button" onclick={rehacerSorteo}>
-                {tp.volverASortear}
-              </button>
-            </div>
-          {/if}
-          <div class="opcion">
-            <h3>{tp.empezarOtro}</h3>
-            <p class="tenue">
-              {tp.empezarQue(ultimo.nombre)}
-            </p>
-            {@render formSorteo()}
-          </div>
-          <button class="mas-opciones" type="button" onclick={() => (masOpciones = false)}>{tp.ocultar}</button>
-        </div>
+        <p class="tenue"><Rico texto={tp.vigenteDel(ultimo.nombre, fecha(ultimo.creado))} /></p>
+        {#if sinAsignacion.length > 0}
+          <button class="btn btn-primario btn-bloque btn-seguir" type="button" onclick={rehacerSorteo}>
+            {tp.volverASortearEste(ultimo.nombre)}
+          </button>
+        {/if}
       {/if}
-    {/if}
-  </div>
+      <p class="tenue nota">
+        {tp.tuParticipas}
+      </p>
+
+      <!-- Ya sorteado: lo de volver a sortear queda guardado detrás de un enlace -->
+      {#if ultimo}
+        {#if !opcionesAbiertas}
+          <button class="mas-opciones" type="button" onclick={() => (masOpciones = true)}>
+            {sinAsignacion.length > 0 ? tp.empezarOtro : tp.volverOEmpezar}
+          </button>
+        {:else}
+          <div class="opciones">
+            {#if sinAsignacion.length === 0}
+              <div class="opcion">
+                <h3>{tp.volverASortearEste(ultimo.nombre)}</h3>
+                <p class="tenue">
+                  {tp.volverQue}
+                </p>
+                <button class="btn btn-contorno btn-bloque" type="button" onclick={rehacerSorteo}>
+                  {tp.volverASortear}
+                </button>
+              </div>
+            {/if}
+            <div class="opcion">
+              <h3>{tp.empezarOtro}</h3>
+              <p class="tenue">
+                {tp.empezarQue(ultimo.nombre)}
+              </p>
+              {@render formSorteo()}
+            </div>
+            <button class="mas-opciones" type="button" onclick={() => (masOpciones = false)}>{tp.ocultar}</button>
+          </div>
+        {/if}
+      {/if}
+    </div>
+  {/if}
 
   <!-- Historial -->
   {#if data.sorteos.length > 0}
@@ -788,6 +808,12 @@
   /* Misma especificidad que .card > .tenue y va después: gana su margen. */
   .card > .nota {
     margin: 14px 0 0;
+  }
+  /* Aviso de lo que sigue, al pie del cuadro de participantes: una raya lo separa de la lista. */
+  .card > .luego {
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--dn-gris-claro);
   }
   .estado-sorteo strong {
     font-weight: 700;

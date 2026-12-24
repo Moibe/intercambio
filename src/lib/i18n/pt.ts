@@ -211,6 +211,8 @@ export const pt: Textos = {
     nombreParticipante: 'Nome de quem participa',
     nombre: 'Nome',
     nadie: 'Ainda não há ninguém.',
+    luegoSorteo:
+      'Quando houver pelo menos 2 participantes, as restrições e o sorteio vão aparecer aqui embaixo.',
     yaVio: 'já viu o resultado',
     noAbre: 'ainda não abriu',
     deseos: (n) => `${n} ${n === 1 ? 'desejo' : 'desejos'}`,

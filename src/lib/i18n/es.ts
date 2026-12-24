@@ -213,6 +213,8 @@ export const es = {
     nombreParticipante: 'Nombre de quien participa',
     nombre: 'Nombre',
     nadie: 'Aún no hay nadie.',
+    luegoSorteo:
+      'Cuando haya al menos 2 participantes, aquí abajo aparecerán las exclusiones y el sorteo.',
     yaVio: 'ya vio su resultado',
     noAbre: 'aún no lo abre',
     deseos: (n: number) => `${n} ${n === 1 ? 'deseo' : 'deseos'}`,

@@ -207,6 +207,7 @@ export const en: Textos = {
     nombreParticipante: "Participant's name",
     nombre: 'Name',
     nadie: 'Nobody here yet.',
+    luegoSorteo: 'Once there are at least 2 participants, the exclusions and the draw will appear below.',
     yaVio: 'has seen their result',
     noAbre: 'not opened yet',
     deseos: (n) => `${n} ${n === 1 ? 'wish' : 'wishes'}`,

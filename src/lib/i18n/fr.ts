@@ -220,6 +220,8 @@ export const fr: Textos = {
     nombreParticipante: 'Prénom de la personne',
     nombre: 'Prénom',
     nadie: "Il n'y a encore personne.",
+    luegoSorteo:
+      "Dès qu'il y aura au moins 2 participants, les exclusions et le tirage apparaîtront ci-dessous.",
     yaVio: 'a vu son résultat',
     noAbre: 'pas encore ouvert',
     deseos: (n) => `${n} ${n > 1 ? 'souhaits' : 'souhait'}`,
