@@ -40,6 +40,11 @@
   const sinResponder = $derived(data.preguntasParaMi.filter((p) => !p.respuesta).length);
   let respondida = $state<number | null>(null);
 
+  // «Preguntar» y «Agregar» (deseo) se apagan mientras se mandan, para que un doble clic o dos
+  // Enter no los repitan.
+  let preguntando = $state(false);
+  let anotando = $state(false);
+
   // Se refresca sola cada pocos segundos mientras está a la vista, para que lleguen las
   // preguntas y respuestas nuevas sin recargar. Los campos usan defaultValue o bind, así que
   // no se pisa lo que se está escribiendo.
@@ -285,7 +290,18 @@
             {/each}
           </div>
         {/if}
-        <form method="POST" action="?/preguntar" use:enhance class="pregunta-form">
+        <form
+          method="POST"
+          action="?/preguntar"
+          class="pregunta-form"
+          use:enhance={() => {
+            preguntando = true;
+            return async ({ update }) => {
+              await update();
+              preguntando = false;
+            };
+          }}
+        >
           <input
             name="texto"
             class="input"
@@ -296,7 +312,7 @@
             aria-label={tp.pregunta}
             bind:value={nuevaPregunta}
           />
-          <button class="btn" type="submit">{tp.preguntar}</button>
+          <button class="btn" type="submit" disabled={preguntando}>{tp.preguntar}</button>
         </form>
       {/if}
       {#if data.misPreguntas.length > 0}
@@ -332,10 +348,21 @@
       <div class="aviso aviso-error">{form.errorDeseo}</div>
     {/if}
     {#if data.misDeseos.length < data.maxDeseos}
-      <form method="POST" action="?/agregarDeseo" use:enhance class="deseo-form">
+      <form
+        method="POST"
+        action="?/agregarDeseo"
+        class="deseo-form"
+        use:enhance={() => {
+          anotando = true;
+          return async ({ update }) => {
+            await update();
+            anotando = false;
+          };
+        }}
+      >
         <input name="texto" class="input" placeholder={tp.ejemploDeseo} maxlength="200" required autocomplete="off" aria-label={tp.deseo} />
         <input name="url" class="input" placeholder={tp.link} maxlength="500" autocomplete="off" inputmode="url" aria-label={tp.link} />
-        <button class="btn" type="submit">{t.comun.agregar}</button>
+        <button class="btn" type="submit" disabled={anotando}>{t.comun.agregar}</button>
       </form>
     {/if}
     {#if data.misDeseos.length > 0}
