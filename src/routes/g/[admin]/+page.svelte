@@ -44,6 +44,36 @@
   // El nombre del sorteo va arriba, bajo el título del grupo: el que se guardó para el siguiente
   // o, si no hay, el del sorteo vigente.
   const nombreSorteo = $derived(data.grupo.proximoSorteo || ultimo?.nombre || '');
+  // Antes del primer sorteo el nombre se escribe ahí mismo: el campo está a la vista mientras no
+  // haya nombre; al guardarlo se cierra y queda el nombre con un lápiz para cambiarlo. El botón de
+  // sortear sigue abajo, en su cuadro, y manda este mismo formulario (form="nombrar-sorteo"): si
+  // hay algo escrito sin guardar, vale lo escrito.
+  let cambiandoSorteo = $state(false);
+  let borradorSorteo = $state('');
+  let errorSorteo = $state(untrack(() => form?.errorSorteo ?? ''));
+  let campoSorteo = $state<HTMLInputElement>();
+  let lapizSorteo = $state<HTMLButtonElement>();
+  // Con algo escrito no se cierra solo, aunque el nombre llegue guardado desde otro aparato.
+  const escribiendoSorteo = $derived(
+    !ultimo && (cambiandoSorteo || !data.grupo.proximoSorteo || !!borradorSorteo)
+  );
+  async function cambiarSorteo() {
+    borradorSorteo = data.grupo.proximoSorteo ?? '';
+    errorSorteo = '';
+    cambiandoSorteo = true;
+    await tick();
+    campoSorteo?.focus();
+  }
+  async function cerrarSorteo() {
+    borradorSorteo = '';
+    errorSorteo = '';
+    cambiandoSorteo = false;
+    await tick();
+    lapizSorteo?.focus();
+  }
+  // «Sortear» se apaga mientras sortea, para que un doble clic no haga dos sorteos.
+  let sorteando = $state(false);
+  const esSortear = (accion: URL) => accion.search === '?/sortear';
   // Entrada suave de un cuadro que aparece con la página ya abierta (al cargarla no se anima), para
   // que se note que hay un paso nuevo. Sin movimiento si el aparato pide reducirlo.
   const entrada = (retraso = 0) =>
@@ -260,12 +290,83 @@
             {@render iconoLapiz(18)}
           </button>
         </div>
-        {#if nombreSorteo}
-          <p class="nombre-sorteo">{nombreSorteo}</p>
+        {#if nombreSorteo && !escribiendoSorteo}
+          <p class="nombre-sorteo">
+            <span>{nombreSorteo}</span>
+            {#if !ultimo}
+              <button
+                class="lapiz lapiz-persona"
+                type="button"
+                bind:this={lapizSorteo}
+                onclick={cambiarSorteo}
+                aria-label={tp.cambiarNombreSorteo}
+                title={tp.cambiarNombreSorteo}
+              >
+                {@render iconoLapiz(15)}
+              </button>
+            {/if}
+          </p>
         {/if}
       {/if}
     </div>
   </div>
+
+  <!-- Nombre del sorteo, antes del primero. Lo mandan dos botones: Guardar, aquí, y Sortear, hasta
+       abajo. Con el nombre ya guardado y sin cambiarlo, el formulario queda escondido y lo lleva en
+       un campo oculto, para que Sortear lo siga mandando. -->
+  {#if !ultimo}
+    <form
+      id="nombrar-sorteo"
+      class="nombrar-sorteo"
+      method="POST"
+      action="?/guardarNombre"
+      hidden={!escribiendoSorteo}
+      use:enhance={({ action }) => {
+        const sortea = esSortear(action);
+        if (sortea) sorteando = true;
+        return async ({ result, update }) => {
+          await update({ reset: false });
+          if (sortea) sorteando = false;
+          if (result.type === 'success') {
+            if (result.data?.sorteado) masOpciones = null;
+            cerrarSorteo();
+          } else if (result.type === 'failure') errorSorteo = String(result.data?.errorSorteo ?? '');
+        };
+      }}
+    >
+      {#if escribiendoSorteo}
+        <div class="campo">
+          <label for="nombre-sorteo">{tp.nombreSorteo}</label>
+          <div class="fila" class:fila-inline={!cambiandoSorteo}>
+            <input
+              id="nombre-sorteo"
+              name="nombre"
+              class="input"
+              placeholder={tp.ejemploSorteo(new Date().getFullYear())}
+              bind:value={borradorSorteo}
+              bind:this={campoSorteo}
+              maxlength={MAX_NOMBRE_SORTEO}
+              required
+              autocomplete="off"
+              oninput={() => (errorSorteo = '')}
+              onkeydown={(e) => e.key === 'Escape' && cambiandoSorteo && cerrarSorteo()}
+            />
+            {#if cambiandoSorteo}
+              <button class="btn btn-chico" type="submit">{t.comun.guardar}</button>
+              <button class="btn btn-chico btn-contorno" type="button" onclick={cerrarSorteo}>{t.comun.cancelar}</button>
+            {:else}
+              <button class="btn btn-contorno" type="submit">{t.comun.guardar}</button>
+            {/if}
+          </div>
+          {#if errorSorteo}
+            <div class="aviso aviso-error">{errorSorteo}</div>
+          {/if}
+        </div>
+      {:else}
+        <input type="hidden" name="nombre" value={data.grupo.proximoSorteo} />
+      {/if}
+    </form>
+  {/if}
 
   <!-- El dominio puede partirse donde sea; las tres palabras van juntas y en negritas,
        que es lo que hay que recordar. -->
@@ -530,51 +631,6 @@
   {/if}
 
   <!-- Sorteo -->
-  <!-- El formulario (nombre + Guardar + Sortear). "Guardar" solo guarda el nombre (formaction).
-       reset:false para que el campo muestre lo guardado en vez de vaciarse. -->
-  {#snippet formSorteo()}
-    <form
-      method="POST"
-      action="?/sortear"
-      use:enhance={() =>
-        async ({ result, update }) => {
-          await update({ reset: false });
-          if (result.type === 'success' && result.data?.nombreGuardado) {
-            nombreGuardado = true;
-            setTimeout(() => (nombreGuardado = false), 1800);
-          }
-          if (result.type === 'success' && result.data?.sorteado) masOpciones = null;
-        }}
-    >
-      <div class="campo">
-        <label for="nombre-sorteo">{tp.nombreSorteo}</label>
-        <div class="fila fila-inline">
-          <input
-            id="nombre-sorteo"
-            name="nombre"
-            class="input"
-            placeholder={tp.ejemploSorteo(
-              ultimo ? new Date(ultimo.creado).getFullYear() + 1 : new Date().getFullYear()
-            )}
-            defaultValue={data.grupo.proximoSorteo ?? ''}
-            maxlength={MAX_NOMBRE_SORTEO}
-            required
-            autocomplete="off"
-          />
-          <button class="btn btn-contorno" type="submit" formaction="?/guardarNombre">
-            {nombreGuardado ? t.comun.guardado : t.comun.guardar}
-          </button>
-        </div>
-      </div>
-      <button class="btn btn-primario btn-bloque btn-seguir" type="submit" disabled={data.miembros.length < 2}>
-        {tp.sortear}
-      </button>
-      {#if data.miembros.length < 2}
-        <p class="tenue falta">{tp.faltanPersonas}</p>
-      {/if}
-    </form>
-  {/snippet}
-
   {#if verSorteo}
     <div class="card" id="sorteo" in:fly={entrada(110)}>
       <h2>{tp.sorteo}</h2>
@@ -583,7 +639,14 @@
       {/if}
       {#if !ultimo}
         <p class="tenue">{tp.cuandoEsten}</p>
-        {@render formSorteo()}
+        <!-- Manda el formulario del nombre, que está arriba. Si el nombre falta, el navegador lleva
+             a ese campo en vez de sortear. -->
+        <button class="btn btn-primario btn-bloque btn-seguir" type="submit" form="nombrar-sorteo" formaction="?/sortear" disabled={sorteando}>
+          {tp.sortear}
+        </button>
+        {#if escribiendoSorteo && !borradorSorteo.trim()}
+          <p class="tenue falta">{tp.faltaNombreArriba}</p>
+        {/if}
       {:else}
         <p class="tenue"><Rico texto={tp.vigenteDel(ultimo.nombre, fecha(ultimo.creado))} /></p>
         {#if sinAsignacion.length > 0}
@@ -620,7 +683,55 @@
               <p class="tenue">
                 {tp.empezarQue(ultimo.nombre)}
               </p>
-              {@render formSorteo()}
+              <!-- "Guardar" solo guarda el nombre (formaction). reset:false para que el campo muestre
+                   lo guardado en vez de vaciarse. -->
+              <form
+                method="POST"
+                action="?/sortear"
+                use:enhance={({ action }) => {
+                  const sortea = esSortear(action);
+                  if (sortea) sorteando = true;
+                  return async ({ result, update }) => {
+                    await update({ reset: false });
+                    if (sortea) sorteando = false;
+                    errorSorteo = result.type === 'failure' ? String(result.data?.errorSorteo ?? '') : '';
+                    if (result.type === 'success' && result.data?.nombreGuardado) {
+                      nombreGuardado = true;
+                      setTimeout(() => (nombreGuardado = false), 1800);
+                    }
+                    if (result.type === 'success' && result.data?.sorteado) masOpciones = null;
+                  };
+                }}
+              >
+                <div class="campo">
+                  <label for="nombre-sorteo">{tp.nombreSorteo}</label>
+                  <div class="fila fila-inline">
+                    <input
+                      id="nombre-sorteo"
+                      name="nombre"
+                      class="input"
+                      placeholder={tp.ejemploSorteo(new Date(ultimo.creado).getFullYear() + 1)}
+                      defaultValue={data.grupo.proximoSorteo ?? ''}
+                      maxlength={MAX_NOMBRE_SORTEO}
+                      required
+                      autocomplete="off"
+                      oninput={() => (errorSorteo = '')}
+                    />
+                    <button class="btn btn-contorno" type="submit" formaction="?/guardarNombre">
+                      {nombreGuardado ? t.comun.guardado : t.comun.guardar}
+                    </button>
+                  </div>
+                  {#if errorSorteo}
+                    <div class="aviso aviso-error">{errorSorteo}</div>
+                  {/if}
+                </div>
+                <button class="btn btn-primario btn-bloque btn-seguir" type="submit" disabled={!hayDos || sorteando}>
+                  {tp.sortear}
+                </button>
+                {#if !hayDos}
+                  <p class="tenue falta">{tp.faltanPersonas}</p>
+                {/if}
+              </form>
             </div>
             <button class="mas-opciones" type="button" onclick={() => (masOpciones = false)}>{tp.ocultar}</button>
           </div>
@@ -683,11 +794,37 @@
 />
 
 <style>
+  /* El nombre del sorteo, bajo el del grupo. */
   .nombre-sorteo {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
     margin: 4px 0 0;
-    font: 700 16px/22px var(--font-body);
+    font: 700 16px/24px var(--font-body);
     color: var(--morado);
+  }
+  .nombre-sorteo span {
+    min-width: 0;
     overflow-wrap: anywhere;
+  }
+  /* Su campo, entre el título y el primer cuadro, alineado con el texto del título (el regalo mide
+     64px y lo separan 14). Al cambiar un nombre ya guardado, los botones bajan a otro renglón, como
+     en el nombre del grupo. */
+  .nombrar-sorteo {
+    margin: -8px 0 24px 78px;
+  }
+  .nombrar-sorteo .campo {
+    margin-bottom: 0;
+  }
+  .nombrar-sorteo .fila:not(.fila-inline) .input {
+    flex: 1 1 100%;
+    margin-top: 0;
+  }
+  .campo .fila {
+    margin-top: 8px;
+  }
+  .campo .aviso {
+    margin: 8px 0 0;
   }
   .encabezado {
     display: flex;
@@ -832,9 +969,12 @@
   .vacio {
     margin: 8px 0 0;
   }
-  /* Misma especificidad que .card > .tenue y va después: gana su margen. */
+  /* Misma especificidad que .card > .tenue y van después: gana su margen. */
   .card > .nota {
     margin: 14px 0 0;
+  }
+  .card > .falta {
+    margin: 12px 0 0;
   }
   /* Aviso de lo que sigue, al pie del cuadro de participantes: una raya lo separa de la lista. */
   .card > .luego {
@@ -926,6 +1066,9 @@
     text-align: center;
   }
   @media (max-width: 560px) {
+    .nombrar-sorteo {
+      margin-left: 0;
+    }
     .excl-form {
       grid-template-columns: 1fr;
     }

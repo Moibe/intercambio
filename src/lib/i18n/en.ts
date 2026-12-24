@@ -208,7 +208,7 @@ export const en: Textos = {
     nombre: 'Name',
     nadie: 'Nobody here yet.',
     luegoSorteo: 'Once there are at least 2 participants, the exclusions and the draw will appear below.',
-    paraQueLinks: "Each participant has their own link: send it only to that person. That is where they see who they are giving to.",
+    paraQueLinks: 'Each participant has their own link: send it only to that person. That is where they see who they are giving to.',
     yaVio: 'has seen their result',
     noAbre: 'not opened yet',
     deseos: (n) => `${n} ${n === 1 ? 'wish' : 'wishes'}`,
@@ -230,6 +230,8 @@ export const en: Textos = {
 
     sorteo: 'Draw',
     nombreSorteo: 'Name of the draw',
+    cambiarNombreSorteo: 'Change the name of the draw',
+    faltaNombreArriba: 'The draw still needs a name: add it at the top, under the group name.',
     ejemploSorteo: (a) => `Christmas ${a}`,
     sortear: 'Draw names',
     faltanPersonas: 'Add at least 2 people to draw names.',

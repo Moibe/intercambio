@@ -254,7 +254,8 @@ export const actions: Actions = {
 		// Guarda el nombre del siguiente sorteo sin sortear todavía.
 		const grupo = cargarGrupo(params.admin, locals);
 		const nombre = recortar((await request.formData()).get('nombre'), MAX_NOMBRE_SORTEO);
-		if (!nombre) return fail(400, { error: locals.t.servidor.faltaNombreSorteo });
+		// errorSorteo: el aviso sale junto al campo del nombre, no en los avisos generales.
+		if (!nombre) return fail(400, { errorSorteo: locals.t.servidor.faltaNombreSorteo });
 		db.update(grupos).set({ proximoSorteo: nombre }).where(eq(grupos.id, grupo.id)).run();
 		return { ok: true, nombreGuardado: true };
 	},

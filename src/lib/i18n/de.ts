@@ -216,7 +216,7 @@ export const de: Textos = {
     nombreParticipante: 'Name der Person',
     nombre: 'Name',
     nadie: 'Noch niemand dabei.',
-    paraQueLinks: "Jede Person hat ihren eigenen Link: Schick ihn nur dieser Person. Dort sieht sie, wen sie beschenkt.",
+    paraQueLinks: 'Jede Person hat ihren eigenen Link: Schick ihn nur dieser Person. Dort sieht sie, wen sie beschenkt.',
     luegoSorteo:
       'Sobald mindestens 2 Personen mitmachen, erscheinen hier unten die Ausschlüsse und die Auslosung.',
     yaVio: 'hat das Ergebnis gesehen',
@@ -240,6 +240,8 @@ export const de: Textos = {
 
     sorteo: 'Auslosung',
     nombreSorteo: 'Name der Auslosung',
+    cambiarNombreSorteo: 'Namen der Auslosung ändern',
+    faltaNombreArriba: 'Der Name der Auslosung fehlt noch: Trag ihn oben ein, unter dem Namen der Gruppe.',
     ejemploSorteo: (a) => `Weihnachten ${a}`,
     sortear: 'Auslosen',
     faltanPersonas: 'Füge mindestens 2 Personen hinzu, um auslosen zu können.',

@@ -213,7 +213,7 @@ export const es = {
     nombreParticipante: 'Nombre de quien participa',
     nombre: 'Nombre',
     nadie: 'Aún no hay nadie.',
-    paraQueLinks: "Cada participante tiene su propio link: mándaselo solo a esa persona. Ahí verá a quién le regala.",
+    paraQueLinks: 'Cada participante tiene su propio link: mándaselo solo a esa persona. Ahí verá a quién le regala.',
     luegoSorteo:
       'Cuando haya al menos 2 participantes, aquí abajo aparecerán las exclusiones y el sorteo.',
     yaVio: 'ya vio su resultado',
@@ -238,6 +238,8 @@ export const es = {
 
     sorteo: 'Sorteo',
     nombreSorteo: 'Nombre del sorteo',
+    cambiarNombreSorteo: 'Cambiar el nombre del sorteo',
+    faltaNombreArriba: 'Falta el nombre del sorteo: ponlo arriba, bajo el nombre del grupo.',
     ejemploSorteo: (a: number) => `Navidad ${a}`,
     sortear: 'Sortear',
     faltanPersonas: 'Agrega al menos 2 personas para poder sortear.',

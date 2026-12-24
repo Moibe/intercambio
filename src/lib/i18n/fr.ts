@@ -220,7 +220,7 @@ export const fr: Textos = {
     nombreParticipante: 'Prénom de la personne',
     nombre: 'Prénom',
     nadie: "Il n'y a encore personne.",
-    paraQueLinks: "Chaque participant a son propre lien : envoie-le uniquement à cette personne. C'est là qu'elle verra à qui elle offre un cadeau.",
+    paraQueLinks: `Chaque participant a son propre lien${N}: envoie-le uniquement à cette personne. C'est là qu'elle verra à qui elle offre un cadeau.`,
     luegoSorteo:
       "Dès qu'il y aura au moins 2 participants, les exclusions et le tirage apparaîtront ci-dessous.",
     yaVio: 'a vu son résultat',
@@ -243,6 +243,8 @@ export const fr: Textos = {
 
     sorteo: 'Tirage',
     nombreSorteo: 'Nom du tirage',
+    cambiarNombreSorteo: 'Modifier le nom du tirage',
+    faltaNombreArriba: `Il manque le nom du tirage${N}: ajoute-le en haut, sous le nom du groupe.`,
     ejemploSorteo: (a) => `Noël ${a}`,
     sortear: 'Tirer au sort',
     faltanPersonas: 'Ajoute au moins 2 personnes pour lancer le tirage.',
