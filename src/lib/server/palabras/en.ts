@@ -1,5 +1,8 @@
 // Palabras en inglés. Mismas reglas que es.ts. Fuera por doble sentido o jerga: cherry, peach,
 // melon, nut, beaver, raccoon, bunny, swallow, cream, muffin, toy, seed, horn, kiss, wood...
+// COMUNIDAD es la traducción de las que se pidieron en español, por eso trae algunas más largas.
+// Ahí, 'wellness' y no wellbeing, que muchos escriben con guion; 'village' por pueblo, porque
+// people junto a un color puede sonar mal; 'fellowship' y no fraternity, que en EE. UU. es otra cosa.
 
 const CIELO_Y_NATURALEZA = [
   'sun', 'moon', 'light', 'sky', 'cloud', 'star', 'comet', 'aurora', 'dawn', 'breeze', 'snow',
@@ -76,6 +79,11 @@ const COLORES = [
   'crimson', 'scarlet', 'azure', 'emerald', 'ruby', 'topaz', 'copper'
 ];
 
+const COMUNIDAD = [
+  'wellness', 'health', 'sovereignty', 'village', 'love', 'progress', 'share', 'axolotl', 'country',
+  'tradition', 'fellowship', 'universe'
+];
+
 export const PALABRAS: readonly string[] = [
   ...CIELO_Y_NATURALEZA,
   ...PLANTAS,
@@ -84,5 +92,6 @@ export const PALABRAS: readonly string[] = [
   ...FIESTA_Y_CARINO,
   ...MUSICA_Y_ARTE,
   ...CUALIDADES,
-  ...COLORES
+  ...COLORES,
+  ...COMUNIDAD
 ];

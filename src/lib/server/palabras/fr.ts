@@ -1,6 +1,9 @@
 // Palabras en francés. Mismas reglas que es.ts; solo palabras que de verdad se escriben sin acentos
 // ni œ (por eso no están étoile, forêt, fête, cœur...). Fuera por doble sentido o insulto: chatte,
 // moule, abricot, baiser, biche, dinde, cloche, gland, phoque, faucon, malin, gai, truffe...
+// COMUNIDAD es la traducción de las que se pidieron en español: trae algunas más largas y, como
+// allá (pais, tradicion), van sin su acento: sante, progres, souverainete, fraternite. Ahí,
+// 'harmonie' por bienestar, porque bien-être lleva guion y partiría el link.
 
 const CIELO_Y_NATURALEZA = [
   'soleil', 'lune', 'ciel', 'nuage', 'astre', 'aurore', 'aube', 'brise', 'neige', 'lueur', 'mer',
@@ -79,6 +82,11 @@ const COLORES = [
   'bronze'
 ];
 
+const COMUNIDAD = [
+  'harmonie', 'sante', 'souverainete', 'village', 'progres', 'axolotl', 'pays', 'tradition',
+  'fraternite'
+];
+
 export const PALABRAS: readonly string[] = [
   ...CIELO_Y_NATURALEZA,
   ...PLANTAS,
@@ -87,5 +95,6 @@ export const PALABRAS: readonly string[] = [
   ...FIESTA_Y_CARINO,
   ...MUSICA_Y_ARTE,
   ...CUALIDADES,
-  ...COLORES
+  ...COLORES,
+  ...COMUNIDAD
 ];

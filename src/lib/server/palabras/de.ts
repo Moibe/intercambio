@@ -3,6 +3,9 @@
 // Fuera por doble sentido: eichel, pflaume, feige, muschel, latte, schnecke, samen, kater...
 // Fuera por su carga histórica, solas o combinadas: ehre, sieg, heil, reich, kraft, rein, heimat,
 // adler, gelb (con stern), braun...
+// COMUNIDAD es la traducción de las que se pidieron en español, por eso trae algunas más largas.
+// Ahí, 'dorf' por pueblo, porque volk tiene carga histórica; 'autonomie' y 'miteinander' por
+// soberanía y fraternidad, que en alemán llevan diéresis. Tortuga (Schildkröte) falta por eso mismo.
 
 const CIELO_Y_NATURALEZA = [
   'sonne', 'mond', 'licht', 'himmel', 'wolke', 'stern', 'komet', 'aurora', 'brise', 'schnee',
@@ -88,6 +91,11 @@ const COLORES = [
   'pink'
 ];
 
+const COMUNIDAD = [
+  'wohlsein', 'gesundheit', 'autonomie', 'dorf', 'fortschritt', 'teilen', 'axolotl', 'land',
+  'tradition', 'miteinander', 'universum'
+];
+
 export const PALABRAS: readonly string[] = [
   ...CIELO_Y_NATURALEZA,
   ...PLANTAS,
@@ -96,5 +104,6 @@ export const PALABRAS: readonly string[] = [
   ...FIESTA_Y_CARINO,
   ...MUSICA_Y_ARTE,
   ...CUALIDADES,
-  ...COLORES
+  ...COLORES,
+  ...COMUNIDAD
 ];

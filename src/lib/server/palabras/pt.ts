@@ -2,6 +2,9 @@
 // es.ts; solo palabras que de verdad se escriben sin acentos, ã ni ç (por eso no están céu, coração,
 // abraço...). Fuera por doble sentido o jerga: coco, gozo, gostoso, rosca, rola, pomba, pinto, peru,
 // veado, concha, broche, flauta, fruta, semente, mico, pamonha...
+// COMUNIDAD es la traducción de las que se pidieron en español: trae algunas más largas y, como
+// allá (pais, tradicion), van sin su acento: saude, pais, tradicao, galaxia. Ahí, 'conforto' por
+// bienestar, porque bem-estar lleva guion y partiría el link.
 
 const CIELO_Y_NATURALEZA = [
   'sol', 'lua', 'luz', 'nuvem', 'astro', 'cometa', 'aurora', 'alba', 'brisa', 'neve', 'estrela',
@@ -80,6 +83,11 @@ const COLORES = [
   'rubi', 'safira', 'carmim', 'bronze', 'cobre', 'amarelo'
 ];
 
+const COMUNIDAD = [
+  'conforto', 'saude', 'soberania', 'vila', 'progresso', 'compartilhar', 'tartaruga', 'axolote',
+  'pais', 'tradicao', 'fraternidade', 'universo', 'galaxia'
+];
+
 export const PALABRAS: readonly string[] = [
   ...CIELO_Y_NATURALEZA,
   ...PLANTAS,
@@ -88,5 +96,6 @@ export const PALABRAS: readonly string[] = [
   ...FIESTA_Y_CARINO,
   ...MUSICA_Y_ARTE,
   ...CUALIDADES,
-  ...COLORES
+  ...COLORES,
+  ...COMUNIDAD
 ];
