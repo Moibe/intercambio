@@ -1,7 +1,8 @@
 // Palabras para los links (sol-abrazo-canela). Reglas de la lista:
 // - positivas o al menos agradables;
 // - de 3 a 7 letras, solo a-z: sin acentos ni ñ, para que se escriban igual en cualquier
-//   teclado y el link no se llene de %C3%B1;
+//   teclado y el link no se llene de %C3%B1. En COMUNIDAD hay más largas (hasta 11), pedidas
+//   aparte: con ellas, las tres palabras de un link pueden sumar 31 letras y guiones;
 // - fuera las que en algún país hispano son groseras, insultos o jerga incómoda
 //   (por eso no están papaya, concha, venado, camello, perico, flauta, meta, recto...).
 // Se revisa con un script que no haya repetidas ni caracteres fuera de a-z.
@@ -73,6 +74,11 @@ const CUALIDADES = [
 
 const COLORES = ['azul', 'verde', 'rojo', 'dorado', 'rosado', 'celeste', 'marfil', 'magenta'];
 
+const COMUNIDAD = [
+  'bienestar', 'salud', 'soberania', 'pueblo', 'progreso', 'compartir', 'pais', 'tradicion',
+  'fraternidad', 'universo'
+];
+
 export const PALABRAS: readonly string[] = [
   ...CIELO_Y_NATURALEZA,
   ...PLANTAS,
@@ -81,5 +87,6 @@ export const PALABRAS: readonly string[] = [
   ...FIESTA_Y_CARINO,
   ...MUSICA_Y_ARTE,
   ...CUALIDADES,
-  ...COLORES
+  ...COLORES,
+  ...COMUNIDAD
 ];

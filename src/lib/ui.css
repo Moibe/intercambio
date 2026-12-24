@@ -418,8 +418,13 @@
   color: var(--tinta-suave);
   word-break: break-all;
 }
+/* Las tres palabras bajan juntas al siguiente renglón. Solo si ni así caben (un link muy largo en
+   un teléfono angosto) se parten, y después de un guion, no a media palabra. */
 .link-palabras {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  word-break: normal;
+  overflow-wrap: anywhere;
   font-weight: 700;
   color: var(--tinta);
 }
