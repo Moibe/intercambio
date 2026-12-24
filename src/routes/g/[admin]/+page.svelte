@@ -41,6 +41,9 @@
   // estado y la forma de volver a sortear.
   const hayDos = $derived(data.miembros.length >= 2);
   const verSorteo = $derived(hayDos || !!ultimo);
+  // El nombre del sorteo va arriba, bajo el título del grupo: el que se guardó para el siguiente
+  // o, si no hay, el del sorteo vigente.
+  const nombreSorteo = $derived(data.grupo.proximoSorteo || ultimo?.nombre || '');
   // Entrada suave de un cuadro que aparece con la página ya abierta (al cargarla no se anima), para
   // que se note que hay un paso nuevo. Sin movimiento si el aparato pide reducirlo.
   const entrada = (retraso = 0) =>
@@ -257,6 +260,9 @@
             {@render iconoLapiz(18)}
           </button>
         </div>
+        {#if nombreSorteo}
+          <p class="nombre-sorteo">{nombreSorteo}</p>
+        {/if}
       {/if}
     </div>
   </div>
@@ -677,6 +683,12 @@
 />
 
 <style>
+  .nombre-sorteo {
+    margin: 4px 0 0;
+    font: 700 16px/22px var(--font-body);
+    color: var(--morado);
+    overflow-wrap: anywhere;
+  }
   .encabezado {
     display: flex;
     gap: 14px;
