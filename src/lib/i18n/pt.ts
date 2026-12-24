@@ -211,6 +211,7 @@ export const pt: Textos = {
     nombreParticipante: 'Nome de quem participa',
     nombre: 'Nome',
     nadie: 'Ainda não há ninguém.',
+    paraQueLinks: "Cada participante tem seu próprio link: envie só para essa pessoa. É lá que ela vê quem vai presentear.",
     luegoSorteo:
       'Quando houver pelo menos 2 participantes, as restrições e o sorteio vão aparecer aqui embaixo.',
     yaVio: 'já viu o resultado',

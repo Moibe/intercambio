@@ -208,6 +208,7 @@ export const en: Textos = {
     nombre: 'Name',
     nadie: 'Nobody here yet.',
     luegoSorteo: 'Once there are at least 2 participants, the exclusions and the draw will appear below.',
+    paraQueLinks: "Each participant has their own link: send it only to that person. That is where they see who they are giving to.",
     yaVio: 'has seen their result',
     noAbre: 'not opened yet',
     deseos: (n) => `${n} ${n === 1 ? 'wish' : 'wishes'}`,

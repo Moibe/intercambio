@@ -216,6 +216,7 @@ export const de: Textos = {
     nombreParticipante: 'Name der Person',
     nombre: 'Name',
     nadie: 'Noch niemand dabei.',
+    paraQueLinks: "Jede Person hat ihren eigenen Link: Schick ihn nur dieser Person. Dort sieht sie, wen sie beschenkt.",
     luegoSorteo:
       'Sobald mindestens 2 Personen mitmachen, erscheinen hier unten die Ausschlüsse und die Auslosung.',
     yaVio: 'hat das Ergebnis gesehen',

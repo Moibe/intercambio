@@ -362,6 +362,7 @@
   <!-- Participantes -->
   <div class="card">
     <h2>{tp.participantes} <span class="chip chip-marca">{data.miembros.length}</span></h2>
+    <p class="tenue">{tp.paraQueLinks}</p>
     {#if form?.error && form?.enParticipantes}
       <div class="aviso aviso-error">{form.error}</div>
     {/if}

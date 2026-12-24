@@ -220,6 +220,7 @@ export const fr: Textos = {
     nombreParticipante: 'Prénom de la personne',
     nombre: 'Prénom',
     nadie: "Il n'y a encore personne.",
+    paraQueLinks: "Chaque participant a son propre lien : envoie-le uniquement à cette personne. C'est là qu'elle verra à qui elle offre un cadeau.",
     luegoSorteo:
       "Dès qu'il y aura au moins 2 participants, les exclusions et le tirage apparaîtront ci-dessous.",
     yaVio: 'a vu son résultat',

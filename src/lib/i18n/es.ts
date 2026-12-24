@@ -213,6 +213,7 @@ export const es = {
     nombreParticipante: 'Nombre de quien participa',
     nombre: 'Nombre',
     nadie: 'Aún no hay nadie.',
+    paraQueLinks: "Cada participante tiene su propio link: mándaselo solo a esa persona. Ahí verá a quién le regala.",
     luegoSorteo:
       'Cuando haya al menos 2 participantes, aquí abajo aparecerán las exclusiones y el sorteo.',
     yaVio: 'ya vio su resultado',
